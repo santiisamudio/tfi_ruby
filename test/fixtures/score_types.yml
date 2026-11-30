@@ -1,11 +1,11 @@
 # Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
 
 one:
-  name: MyString
+  name: Normal
   points: 1
   multiplier: 9.99
 
 two:
-  name: MyString
+  name: Bonus
   points: 1
   multiplier: 9.99
