@@ -10,12 +10,13 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_26_215000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_30_174314) do
   create_table "app_settings", force: :cascade do |t|
     t.string "source_url"
     t.text "welcome_text"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.datetime "leaderboard_reset_at"
   end
 
   create_table "catalog_syncs", force: :cascade do |t|
@@ -116,6 +117,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_26_215000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.integer "score", default: 0, null: false
+    t.integer "leaderboard_current_streak", default: 0, null: false
+    t.integer "leaderboard_best_streak", default: 0, null: false
+    t.date "leaderboard_last_streak_on"
     t.index ["normalized_name"], name: "index_players_on_normalized_name", unique: true
     t.index ["token"], name: "index_players_on_token", unique: true
     t.check_constraint "best_streak >= current_streak", name: "players_best_streak_at_least_current"

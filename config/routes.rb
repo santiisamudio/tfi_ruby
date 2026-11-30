@@ -1,10 +1,17 @@
 Rails.application.routes.draw do
   root "home#index"
-
   namespace :admin do
     root "dashboard#index"
+    resource :settings, only: %i[edit update]
+    resources :score_types, only: [:index] do
+      patch :update, on: :collection
+    end
 
     resources :catalog_syncs, only: %i[index show create]
+    resources :cryptics, only: [:index] do
+      patch :activate, on: :member
+      patch :deactivate, on: :member
+    end
 
     resources :users, except: :destroy do
       patch :activate, on: :member
@@ -14,6 +21,7 @@ Rails.application.routes.draw do
     resources :players, only: [ :index ] do
       patch :block, on: :member
       patch :unblock, on: :member
+      patch :reset_leaderboard, on: :collection
     end
   end
 

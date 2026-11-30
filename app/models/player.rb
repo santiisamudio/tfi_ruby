@@ -12,8 +12,8 @@ class Player < ApplicationRecord
   validates :best_streak, numericality: { only_integer: true, greater_than_or_equal_to: :current_streak }
 
   scope :not_blocked, -> { where(blocked_at: nil) }
-  scope :with_active_streak, -> { where(last_streak_on: Date.current.yesterday..Date.current) }
-  scope :streak_ranking, -> { not_blocked.with_active_streak.order(current_streak: :desc, best_streak: :desc, normalized_name: :asc) }
+  scope :with_active_streak, -> { where(leaderboard_last_streak_on: Date.current.yesterday..Date.current) }
+  scope :streak_ranking, -> { not_blocked.with_active_streak.order(leaderboard_current_streak: :desc, leaderboard_best_streak: :desc, normalized_name: :asc) }
 
   def self.name_taken?(name)
     exists?(normalized_name: name.strip.downcase)
@@ -76,8 +76,21 @@ class Player < ApplicationRecord
     end
   end
 
+  def leaderboard_active_streak(today = Date.current)
+    if leaderboard_last_streak_on && leaderboard_last_streak_on >= today.yesterday
+      leaderboard_current_streak
+    else
+      0
+    end
+  end
+
   def all_time_score
-    PlayerScore.new(self, games.where(status: "won").to_a)
+    solved_games = games.where(status: "won")
+
+    reset_at = AppSetting.first&.leaderboard_reset_at
+    solved_games = solved_games.where("finished_at > ?", reset_at) if reset_at
+
+    PlayerScore.new(self, solved_games.to_a)
   end
 
   private

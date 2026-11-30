@@ -17,6 +17,11 @@ module Admin
       redirect_to admin_players_path, notice: "Jugador desbloqueado correctamente."
     end
 
+    def reset_leaderboard
+      LeaderboardReset.call
+      redirect_to admin_players_path, notice: "La tabla de posiciones se reinició correctamente."
+    end
+
     private
 
     def set_player
