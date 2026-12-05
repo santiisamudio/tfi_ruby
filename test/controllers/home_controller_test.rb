@@ -27,6 +27,24 @@ class HomeControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "the start control and play area stay hidden until the player requests a game" do
+    post player_url, params: { player: { name: "Crucigramista" } }
+
+    get root_url
+
+    assert_response :success
+    assert_select "form[data-game-assignment-start-url-value=?]", start_game_path("__game__") do
+      assert_select "[data-game-assignment-target=pending][hidden]" do
+        assert_select "button[type=button]", text: "Jugar"
+      end
+      assert_select "[data-game-assignment-target=play][hidden]" do
+        assert_select "[data-game-assignment-target=clue]", text: ""
+        assert_select "[data-game-assignment-target=enumeration]", text: ""
+        assert_select "[role=timer]", text: ""
+      end
+    end
+  end
+
   test "a blocked player sees a link to their player page instead of the difficulty form" do
     post player_url, params: { player: { name: "Crucigramista" } }
     Player.find_by!(name: "Crucigramista").update!(blocked_at: Time.current)

@@ -13,20 +13,38 @@
     <p class="lead-sentence">Elegí un nivel para buscar un críptico.</p>
 
     <%= form_with url: games_path, method: :post, local: true, class: "mt-4",
-      data: { turbo: false, controller: "game-assignment", action: "submit->game-assignment#submit" } do %>
-      <%= label_tag :difficulty, "Dificultad", class: "form-label" %>
-      <div class="row g-2">
-        <div class="col-12 col-sm-6">
-          <%= select_tag :difficulty,
-            options_for_select([["Fácil", "facil"], ["Medio", "medio"], ["Avanzado", "avanzado"]]),
-            include_blank: "Elegí una opción", required: true, class: "form-select h-100 py-2 lh-lg" %>
-        </div>
-        <div class="d-grid col-12 col-sm-auto">
-          <%= button_tag "Buscar críptico", type: "submit", class: "btn btn-primary py-2 lh-lg",
-            data: { "game-assignment-target": "submit" } %>
+      data: { turbo: false, controller: "game-assignment",
+        action: "submit->game-assignment#submit turbo:before-cache@document->game-assignment#reset",
+        "game-assignment-start-url-value": start_game_path("__game__") } do %>
+      <div data-game-assignment-target="selection">
+        <%= label_tag :difficulty, "Dificultad", class: "form-label" %>
+        <div class="row g-2">
+          <div class="col-12 col-sm-6">
+            <%= select_tag :difficulty,
+              options_for_select([["Fácil", "facil"], ["Medio", "medio"], ["Avanzado", "avanzado"]]),
+              include_blank: "Elegí una opción", required: true, class: "form-select h-100 py-2 lh-lg" %>
+          </div>
+          <div class="d-grid col-12 col-sm-auto">
+            <%= button_tag "Buscar críptico", type: "submit", class: "btn btn-primary py-2 lh-lg",
+              data: { "game-assignment-target": "submit" } %>
+          </div>
         </div>
       </div>
       <p class="mt-3 mb-0" role="status" data-game-assignment-target="status"></p>
+      <div class="mt-3" data-game-assignment-target="pending" hidden>
+        <%= button_tag "Jugar", type: "button", class: "btn btn-primary py-2 lh-lg",
+          data: { "game-assignment-target": "start", action: "game-assignment#start" } %>
+      </div>
+      <section class="mt-4" tabindex="-1" aria-labelledby="cryptic-heading" data-game-assignment-target="play" hidden>
+        <h2 id="cryptic-heading" class="mt-0">Tu críptico</h2>
+        <p class="lead-sentence">
+          <span data-game-assignment-target="clue"></span>
+          <span data-game-assignment-target="enumeration"></span>
+        </p>
+        <p class="quiet mb-0">
+          Tiempo: <span class="font-monospace" role="timer" data-game-assignment-target="clock"></span>
+        </p>
+      </section>
     <% end %>
   <% end %>
 </div>
