@@ -84,6 +84,24 @@ class HomeControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "surrender offers a closed confirmation dialog only in the play area" do
+    post player_url, params: { player: { name: "Crucigramista" } }
+
+    get root_url
+
+    assert_response :success
+    assert_select "[data-game-assignment-surrender-url-value=?]", surrender_game_path("__game__") do
+      assert_select "[data-game-assignment-target=play][hidden]" do
+        assert_select "button[type=button]", text: "Rendirse", count: 1
+        assert_select "dialog[open]", count: 0
+        assert_select "dialog[aria-labelledby=surrender-heading][aria-describedby=surrender-warning]" do
+          assert_select "button[type=button][autofocus]", text: "Seguir jugando"
+          assert_select "button[type=button]", text: "Confirmar rendición"
+        end
+      end
+    end
+  end
+
   test "returning to play offers recovery of the same unstarted game" do
     post player_url, params: { player: { name: "Crucigramista" } }
     post games_url, params: { difficulty: "medio" }

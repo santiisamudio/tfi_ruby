@@ -14,6 +14,7 @@
     <div data-controller="game-assignment" data-action="turbo:before-cache@document->game-assignment#reset"
          data-game-assignment-start-url-value="<%= start_game_path("__game__") %>"
          data-game-assignment-hint-url-value="<%= hint_game_path("__game__") %>"
+         data-game-assignment-surrender-url-value="<%= surrender_game_path("__game__") %>"
          <% if @open_game %>data-game-assignment-resume-url-value="<%= game_path(@open_game) %>"<% end %>>
       <div data-game-assignment-target="selection" <%= tag.attributes(hidden: @open_game.present?) %>>
         <p class="lead-sentence">Elegí un nivel para buscar un críptico.</p>
@@ -79,6 +80,23 @@
           <ol class="mt-3 mb-0" data-game-assignment-target="hintList" hidden></ol>
           <p class="mt-2 mb-0" role="status" data-game-assignment-target="hintStatus"></p>
         </section>
+
+        <div class="mt-4" data-game-assignment-target="surrenderControls">
+          <%= button_tag "Rendirse", type: "button", class: "btn btn-outline-danger py-2",
+            data: { "game-assignment-target": "surrenderButton", action: "game-assignment#openSurrender" } %>
+          <p class="mt-2 mb-0" role="status" data-game-assignment-target="surrenderStatus"></p>
+          <dialog class="border rounded p-4 col-11 col-sm-8 col-lg-5" aria-labelledby="surrender-heading"
+                  aria-describedby="surrender-warning" data-game-assignment-target="surrenderDialog">
+            <h3 id="surrender-heading" class="h4 mt-0 mb-2">¿Querés rendirte?</h3>
+            <p id="surrender-warning">La partida va a terminar con 0 puntos y vas a poder ver la solución.</p>
+            <div class="d-flex flex-wrap gap-2 justify-content-end">
+              <%= button_tag "Seguir jugando", type: "button", class: "btn btn-outline-secondary", autofocus: true,
+                data: { action: "game-assignment#closeSurrender" } %>
+              <%= button_tag "Confirmar rendición", type: "button", class: "btn btn-outline-danger",
+                data: { action: "game-assignment#surrender" } %>
+            </div>
+          </dialog>
+        </div>
 
         <section class="mt-4" tabindex="-1" aria-labelledby="result-heading" data-game-assignment-target="result" hidden>
           <h3 id="result-heading" data-game-assignment-target="resultTitle"></h3>

@@ -3,6 +3,7 @@ import { highlightClue } from "controllers/clue_highlights"
 
 const MAX_ATTEMPTS = 5
 const MAX_HINTS = 4
+const RESULT_TITLES = { won: "¡Acertaste!", lost: "Agotaste los intentos", surrendered: "Te rendiste" }
 const PUZZLE_TYPES = {
   anagrama: "Anagrama", oculta: "Oculta", charada: "Charada", contenedor: "Contenedor",
   inversion: "Inversión", supresion: "Supresión", homofono: "Homófono", doble_definicion: "Doble definición",
@@ -14,9 +15,10 @@ export default class extends Controller {
     "status", "submit", "selection", "difficulty", "pending", "start", "play", "clue", "enumeration", "clock",
     "answerForm", "answerInput", "answerSubmit", "answerStatus", "attempts",
     "hintPanel", "hintRequest", "hintButton", "hintCount", "hintList", "hintStatus",
+    "surrenderControls", "surrenderButton", "surrenderDialog", "surrenderStatus",
     "result", "resultTitle", "points", "answer", "explanation"
   ]
-  static values = { startUrl: String, resumeUrl: String, hintUrl: String }
+  static values = { startUrl: String, resumeUrl: String, hintUrl: String, surrenderUrl: String }
 
   connect() {
     if (this.hasResumeUrlValue) this.resume()
@@ -50,6 +52,9 @@ export default class extends Controller {
     this.answerStatusTarget.textContent = ""
     this.hintPanelTarget.hidden = true
     this.hintStatusTarget.textContent = ""
+    this.closeSurrender()
+    this.surrenderControlsTarget.hidden = false
+    this.surrenderStatusTarget.textContent = ""
     this.resultTarget.hidden = true
     this.selectionTarget.hidden = false
     this.pendingTarget.hidden = true
@@ -158,7 +163,7 @@ export default class extends Controller {
     const gameId = this.activeGameId
     const url = event.currentTarget.action.replace("__game__", encodeURIComponent(gameId))
     this.answerSubmitTarget.disabled = true
-    this.updateHintButton()
+    this.updateActionButtons()
     this.answerInputTarget.readOnly = true
     this.answerStatusTarget.textContent = "Comprobando tu respuesta…"
 
@@ -178,7 +183,7 @@ export default class extends Controller {
         this.showRemainingAttempts(result.attempts_count)
         this.answerInputTarget.value = ""
         this.answerStatusTarget.textContent = "No es la respuesta correcta."
-      } else if (result.status === "won" || result.status === "lost") {
+      } else if (Object.hasOwn(RESULT_TITLES, result.status)) {
         this.showResult(result)
       } else {
         this.answerStatusTarget.textContent = "La partida ya no está disponible para responder."
@@ -187,7 +192,7 @@ export default class extends Controller {
       this.answerStatusTarget.textContent = "No pudimos confirmar el intento."
     } finally {
       this.answerSubmitTarget.disabled = false
-      this.updateHintButton()
+      this.updateActionButtons()
       this.answerInputTarget.readOnly = false
       if (this.element.isConnected && this.activeGameId === gameId) this.answerInputTarget.focus()
     }
@@ -199,7 +204,7 @@ export default class extends Controller {
     const gameId = this.activeGameId
     const url = this.hintUrlValue.replace("__game__", encodeURIComponent(gameId))
     this.answerSubmitTarget.disabled = true
-    this.updateHintButton()
+    this.updateActionButtons()
     this.hintStatusTarget.textContent = "Buscando la pista…"
 
     try {
@@ -224,7 +229,7 @@ export default class extends Controller {
       this.hintStatusTarget.textContent = "No pudimos confirmar la pista."
     } finally {
       this.answerSubmitTarget.disabled = false
-      this.updateHintButton()
+      this.updateActionButtons()
     }
   }
 
@@ -244,16 +249,59 @@ export default class extends Controller {
     }))
     this.hintListTarget.hidden = this.hintsCount === 0
     this.hintCountTarget.textContent = `Pistas usadas: ${this.hintsCount} de ${MAX_HINTS}`
-    this.updateHintButton()
+    this.updateActionButtons()
     highlightClue(this.clueTarget, this.clue, [
       ["mark-definition", definitions], ["mark-indicator", indicators], ["mark-material", material]
     ])
   }
 
-  updateHintButton() {
+  updateActionButtons() {
+    const busy = this.answerSubmitTarget.disabled
     const allUsed = this.hintsCount >= MAX_HINTS
-    this.hintButtonTarget.disabled = allUsed || this.answerSubmitTarget.disabled
+    this.hintButtonTarget.disabled = allUsed || busy
     this.hintButtonTarget.textContent = allUsed ? "No quedan pistas" : "Pedir pista"
+    this.surrenderButtonTarget.disabled = busy
+  }
+
+  openSurrender() {
+    if (this.activeGameId && !this.surrenderButtonTarget.disabled) this.surrenderDialogTarget.showModal()
+  }
+
+  closeSurrender() {
+    if (this.surrenderDialogTarget.open) this.surrenderDialogTarget.close()
+  }
+
+  async surrender() {
+    if (!this.activeGameId || this.surrenderButtonTarget.disabled || !this.surrenderDialogTarget.open) return
+
+    const gameId = this.activeGameId
+    const url = this.surrenderUrlValue.replace("__game__", encodeURIComponent(gameId))
+    this.closeSurrender()
+    this.answerSubmitTarget.disabled = true
+    this.updateActionButtons()
+    this.surrenderStatusTarget.textContent = "Terminando la partida…"
+
+    try {
+      const csrfToken = document.querySelector('meta[name="csrf-token"]').content
+      const response = await fetch(url, {
+        method: "POST",
+        headers: { Accept: "application/json", "X-CSRF-Token": csrfToken }
+      })
+      const result = await response.json()
+      if (!this.element.isConnected || this.activeGameId !== gameId) return
+
+      if (response.ok && Object.hasOwn(RESULT_TITLES, result.status)) {
+        this.showResult(result)
+      } else {
+        this.surrenderStatusTarget.textContent = result.error?.message || "No se pudo confirmar la rendición."
+      }
+    } catch {
+      this.surrenderStatusTarget.textContent = "No pudimos confirmar la rendición."
+    } finally {
+      this.answerSubmitTarget.disabled = false
+      this.updateActionButtons()
+      if (this.element.isConnected && this.activeGameId === gameId) this.surrenderButtonTarget.focus()
+    }
   }
 
   showRemainingAttempts(attemptsCount) {
@@ -268,7 +316,9 @@ export default class extends Controller {
     this.hintRequestTarget.hidden = true
     this.hintStatusTarget.textContent = ""
     this.hintPanelTarget.hidden = this.hintsCount === 0
-    this.resultTitleTarget.textContent = result.status === "won" ? "¡Acertaste!" : "Agotaste los intentos"
+    this.surrenderControlsTarget.hidden = true
+    this.surrenderStatusTarget.textContent = ""
+    this.resultTitleTarget.textContent = RESULT_TITLES[result.status]
     this.pointsTarget.textContent = result.points
     this.answerTarget.textContent = result.answer
     this.explanationTarget.textContent = result.explanation
