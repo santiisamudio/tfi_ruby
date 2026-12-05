@@ -1,14 +1,22 @@
 import { Controller } from "@hotwired/stimulus"
+import { highlightClue } from "controllers/clue_highlights"
 
 const MAX_ATTEMPTS = 5
+const MAX_HINTS = 4
+const PUZZLE_TYPES = {
+  anagrama: "Anagrama", oculta: "Oculta", charada: "Charada", contenedor: "Contenedor",
+  inversion: "Inversión", supresion: "Supresión", homofono: "Homófono", doble_definicion: "Doble definición",
+  iniciales: "Iniciales", finales: "Finales", sustitucion: "Sustitución", simbolos: "Símbolos", combinada: "Combinada"
+}
 
 export default class extends Controller {
   static targets = [
     "status", "submit", "selection", "difficulty", "pending", "start", "play", "clue", "enumeration", "clock",
     "answerForm", "answerInput", "answerSubmit", "answerStatus", "attempts",
+    "hintPanel", "hintRequest", "hintButton", "hintCount", "hintList", "hintStatus",
     "result", "resultTitle", "points", "answer", "explanation"
   ]
-  static values = { startUrl: String, resumeUrl: String }
+  static values = { startUrl: String, resumeUrl: String, hintUrl: String }
 
   connect() {
     if (this.hasResumeUrlValue) this.resume()
@@ -40,6 +48,8 @@ export default class extends Controller {
     this.answerInputTarget.readOnly = false
     this.answerSubmitTarget.disabled = false
     this.answerStatusTarget.textContent = ""
+    this.hintPanelTarget.hidden = true
+    this.hintStatusTarget.textContent = ""
     this.resultTarget.hidden = true
     this.selectionTarget.hidden = false
     this.pendingTarget.hidden = true
@@ -124,7 +134,12 @@ export default class extends Controller {
       this.selectionTarget.hidden = true
       this.pendingTarget.hidden = true
       this.statusTarget.textContent = ""
-      this.clueTarget.textContent = game.clue
+      this.clue = game.clue
+      this.hints = game.hints
+      this.hintsCount = game.hints_count
+      this.hintPanelTarget.hidden = false
+      this.hintRequestTarget.hidden = false
+      this.renderHints()
       this.enumerationTarget.textContent = game.enumeration
       this.playTarget.hidden = false
       this.playTarget.focus()
@@ -143,6 +158,7 @@ export default class extends Controller {
     const gameId = this.activeGameId
     const url = event.currentTarget.action.replace("__game__", encodeURIComponent(gameId))
     this.answerSubmitTarget.disabled = true
+    this.updateHintButton()
     this.answerInputTarget.readOnly = true
     this.answerStatusTarget.textContent = "Comprobando tu respuesta…"
 
@@ -171,9 +187,73 @@ export default class extends Controller {
       this.answerStatusTarget.textContent = "No pudimos confirmar el intento."
     } finally {
       this.answerSubmitTarget.disabled = false
+      this.updateHintButton()
       this.answerInputTarget.readOnly = false
       if (this.element.isConnected && this.activeGameId === gameId) this.answerInputTarget.focus()
     }
+  }
+
+  async requestHint() {
+    if (!this.activeGameId || this.hintButtonTarget.disabled) return
+
+    const gameId = this.activeGameId
+    const url = this.hintUrlValue.replace("__game__", encodeURIComponent(gameId))
+    this.answerSubmitTarget.disabled = true
+    this.updateHintButton()
+    this.hintStatusTarget.textContent = "Buscando la pista…"
+
+    try {
+      const csrfToken = document.querySelector('meta[name="csrf-token"]').content
+      const response = await fetch(url, {
+        method: "POST",
+        headers: { Accept: "application/json", "X-CSRF-Token": csrfToken },
+        body: new URLSearchParams({ level: this.hintsCount + 1 })
+      })
+      const hint = await response.json()
+      if (!this.element.isConnected || this.activeGameId !== gameId) return
+
+      if (response.ok) {
+        this.hints = { ...this.hints, ...hint }
+        this.hintsCount = hint.level
+        this.renderHints()
+        this.hintStatusTarget.textContent = `Pista ${hint.level} disponible.`
+      } else {
+        this.hintStatusTarget.textContent = hint.error?.message || "No se pudo pedir la pista."
+      }
+    } catch {
+      this.hintStatusTarget.textContent = "No pudimos confirmar la pista."
+    } finally {
+      this.answerSubmitTarget.disabled = false
+      this.updateHintButton()
+    }
+  }
+
+  renderHints() {
+    const { puzzle_type, definitions = [], indicators = [], material = [], hint } = this.hints
+    const items = [
+      puzzle_type && `Tipo: ${PUZZLE_TYPES[puzzle_type] ?? puzzle_type}`,
+      `Definición: ${definitions.join(" · ")}`,
+      `Indicador: ${indicators.join(" · ") || "sin indicador"}. Material: ${material.join(" · ") || "sin material"}.`,
+      `Ayuda: ${hint}`
+    ]
+
+    this.hintListTarget.replaceChildren(...items.slice(0, this.hintsCount).map(text => {
+      const item = document.createElement("li")
+      item.textContent = text
+      return item
+    }))
+    this.hintListTarget.hidden = this.hintsCount === 0
+    this.hintCountTarget.textContent = `Pistas usadas: ${this.hintsCount} de ${MAX_HINTS}`
+    this.updateHintButton()
+    highlightClue(this.clueTarget, this.clue, [
+      ["mark-definition", definitions], ["mark-indicator", indicators], ["mark-material", material]
+    ])
+  }
+
+  updateHintButton() {
+    const allUsed = this.hintsCount >= MAX_HINTS
+    this.hintButtonTarget.disabled = allUsed || this.answerSubmitTarget.disabled
+    this.hintButtonTarget.textContent = allUsed ? "No quedan pistas" : "Pedir pista"
   }
 
   showRemainingAttempts(attemptsCount) {
@@ -185,6 +265,9 @@ export default class extends Controller {
     clearInterval(this.clockInterval)
     this.renderClock(result.elapsed_seconds)
     this.answerFormTarget.hidden = true
+    this.hintRequestTarget.hidden = true
+    this.hintStatusTarget.textContent = ""
+    this.hintPanelTarget.hidden = this.hintsCount === 0
     this.resultTitleTarget.textContent = result.status === "won" ? "¡Acertaste!" : "Agotaste los intentos"
     this.pointsTarget.textContent = result.points
     this.answerTarget.textContent = result.answer

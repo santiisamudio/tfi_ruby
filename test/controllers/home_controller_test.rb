@@ -67,6 +67,23 @@ class HomeControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "hint controls begin hidden inside the play area without revealing hint content" do
+    post player_url, params: { player: { name: "Crucigramista" } }
+
+    get root_url
+
+    assert_response :success
+    assert_select "[data-game-assignment-hint-url-value=?]", hint_game_path("__game__") do
+      assert_select "[data-game-assignment-target=play][hidden]" do
+        assert_select "[data-game-assignment-target=hintPanel][hidden]" do
+          assert_select "button[type=button]", text: "Pedir pista", count: 1
+          assert_select "ol li", count: 0
+          assert_select "[role=status]", text: ""
+        end
+      end
+    end
+  end
+
   test "returning to play offers recovery of the same unstarted game" do
     post player_url, params: { player: { name: "Crucigramista" } }
     post games_url, params: { difficulty: "medio" }

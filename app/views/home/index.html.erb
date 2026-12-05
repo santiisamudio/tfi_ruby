@@ -13,6 +13,7 @@
     <% content_for :head, tag.meta(name: "turbo-cache-control", content: "no-cache") %>
     <div data-controller="game-assignment" data-action="turbo:before-cache@document->game-assignment#reset"
          data-game-assignment-start-url-value="<%= start_game_path("__game__") %>"
+         data-game-assignment-hint-url-value="<%= hint_game_path("__game__") %>"
          <% if @open_game %>data-game-assignment-resume-url-value="<%= game_path(@open_game) %>"<% end %>>
       <div data-game-assignment-target="selection" <%= tag.attributes(hidden: @open_game.present?) %>>
         <p class="lead-sentence">Elegí un nivel para buscar un críptico.</p>
@@ -42,7 +43,7 @@
       <section class="mt-4" tabindex="-1" aria-labelledby="cryptic-heading" data-game-assignment-target="play" hidden>
         <h2 id="cryptic-heading" class="mt-0">Tu críptico</h2>
         <p class="lead-sentence">
-          <span data-game-assignment-target="clue"></span>
+          <span class="game-clue" data-game-assignment-target="clue"></span>
           <span data-game-assignment-target="enumeration"></span>
         </p>
         <p class="quiet mb-0">
@@ -65,6 +66,19 @@
           </div>
           <p class="mt-3 mb-0" role="status" data-game-assignment-target="answerStatus"></p>
         <% end %>
+
+        <section class="mt-4" aria-labelledby="hints-heading" data-game-assignment-target="hintPanel" hidden>
+          <h3 id="hints-heading" class="h5 mb-2">Pistas</h3>
+          <div data-game-assignment-target="hintRequest">
+            <p class="quiet mb-2" id="hint-cost">Cada pista reduce el puntaje.</p>
+            <%= button_tag "Pedir pista", type: "button", class: "btn btn-outline-secondary py-2",
+              aria: { describedby: "hint-cost" },
+              data: { "game-assignment-target": "hintButton", action: "game-assignment#requestHint" } %>
+            <p class="quiet mt-2 mb-0" data-game-assignment-target="hintCount"></p>
+          </div>
+          <ol class="mt-3 mb-0" data-game-assignment-target="hintList" hidden></ol>
+          <p class="mt-2 mb-0" role="status" data-game-assignment-target="hintStatus"></p>
+        </section>
 
         <section class="mt-4" tabindex="-1" aria-labelledby="result-heading" data-game-assignment-target="result" hidden>
           <h3 id="result-heading" data-game-assignment-target="resultTitle"></h3>
