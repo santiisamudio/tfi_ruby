@@ -10,9 +10,11 @@
     <p class="lead-sentence">No podés jugar con un nombre bloqueado.</p>
     <%= link_to "Ir a mi jugador", edit_player_path, class: "btn btn-primary" %>
   <% else %>
+    <% content_for :head, tag.meta(name: "turbo-cache-control", content: "no-cache") %>
     <div data-controller="game-assignment" data-action="turbo:before-cache@document->game-assignment#reset"
-         data-game-assignment-start-url-value="<%= start_game_path("__game__") %>">
-      <div data-game-assignment-target="selection">
+         data-game-assignment-start-url-value="<%= start_game_path("__game__") %>"
+         <% if @open_game %>data-game-assignment-resume-url-value="<%= game_path(@open_game) %>"<% end %>>
+      <div data-game-assignment-target="selection" <%= tag.attributes(hidden: @open_game.present?) %>>
         <p class="lead-sentence">Elegí un nivel para buscar un críptico.</p>
 
         <%= form_with url: games_path, method: :post, local: true, class: "mt-4",
@@ -22,7 +24,8 @@
             <div class="col-12 col-sm-6">
               <%= select_tag :difficulty,
                 options_for_select([["Fácil", "facil"], ["Medio", "medio"], ["Avanzado", "avanzado"]]),
-                include_blank: "Elegí una opción", required: true, class: "form-select h-100 py-2 lh-lg" %>
+                include_blank: "Elegí una opción", required: true, class: "form-select h-100 py-2 lh-lg",
+                data: { "game-assignment-target": "difficulty" } %>
             </div>
             <div class="d-grid col-12 col-sm-auto">
               <%= button_tag "Buscar críptico", type: "submit", class: "btn btn-primary py-2 lh-lg",
@@ -31,7 +34,7 @@
           </div>
         <% end %>
       </div>
-      <p class="mt-3 mb-0" role="status" data-game-assignment-target="status"></p>
+      <p class="mt-3 mb-0" role="status" data-game-assignment-target="status"><%= "Buscando tu partida…" if @open_game %></p>
       <div class="mt-3" data-game-assignment-target="pending" hidden>
         <%= button_tag "Jugar", type: "button", class: "btn btn-primary py-2 lh-lg",
           data: { "game-assignment-target": "start", action: "game-assignment#start" } %>

@@ -4,11 +4,28 @@ const MAX_ATTEMPTS = 5
 
 export default class extends Controller {
   static targets = [
-    "status", "submit", "selection", "pending", "start", "play", "clue", "enumeration", "clock",
+    "status", "submit", "selection", "difficulty", "pending", "start", "play", "clue", "enumeration", "clock",
     "answerForm", "answerInput", "answerSubmit", "answerStatus", "attempts",
     "result", "resultTitle", "points", "answer", "explanation"
   ]
-  static values = { startUrl: String }
+  static values = { startUrl: String, resumeUrl: String }
+
+  connect() {
+    if (this.hasResumeUrlValue) this.resume()
+  }
+
+  async resume() {
+    try {
+      const response = await fetch(this.resumeUrlValue, { headers: { Accept: "application/json" } })
+      if (!response.ok) throw new Error("Could not load the open game")
+      const game = await response.json()
+      if (!this.element.isConnected) return
+      this.showOpenGame(game)
+    } catch {
+      this.selectionTarget.hidden = false
+      this.statusTarget.textContent = "No pudimos recuperar tu partida. Buscá un críptico para volver a intentarlo."
+    }
+  }
 
   disconnect() {
     clearInterval(this.clockInterval)
@@ -54,18 +71,7 @@ export default class extends Controller {
         return
       }
 
-      const difficulty = form.elements.namedItem("difficulty")
-      const option = Array.from(difficulty.options).find(option => option.value === result.difficulty)
-      const label = option?.text ?? result.difficulty
-      if (result.status === "pending") {
-        this.pendingGameId = result.id
-        this.statusTarget.textContent = `Críptico de nivel ${label} listo para jugar.`
-        this.selectionTarget.hidden = true
-        this.pendingTarget.hidden = false
-        this.startTarget.focus()
-      } else {
-        this.statusTarget.textContent = `Ya tenés una partida de nivel ${label} en curso.`
-      }
+      if (this.element.isConnected) this.showOpenGame(result)
     } catch {
       this.statusTarget.textContent = "No pudimos conectar con el servidor. Revisá tu conexión e intentá de nuevo."
     } finally {
@@ -95,20 +101,38 @@ export default class extends Controller {
       }
       if (!this.element.isConnected || !this.pendingGameId) return
 
-      this.pendingGameId = null
-      this.activeGameId = result.id
-      this.pendingTarget.hidden = true
-      this.statusTarget.textContent = ""
-      this.clueTarget.textContent = result.clue
-      this.enumerationTarget.textContent = result.enumeration
-      this.playTarget.hidden = false
-      this.playTarget.focus()
-      this.showRemainingAttempts(result.attempts_count)
-      this.startClock(result.elapsed_seconds)
+      this.showOpenGame(result)
     } catch {
       this.statusTarget.textContent = "No se pudo iniciar la partida. Probá de nuevo."
     } finally {
       this.startTarget.disabled = false
+    }
+  }
+
+  showOpenGame(game) {
+    if (game.status === "pending") {
+      const option = Array.from(this.difficultyTarget.options).find(option => option.value === game.difficulty)
+      const label = option?.text ?? game.difficulty
+      this.pendingGameId = game.id
+      this.selectionTarget.hidden = true
+      this.pendingTarget.hidden = false
+      this.statusTarget.textContent = `Críptico de nivel ${label} listo para jugar.`
+      this.startTarget.focus()
+    } else if (game.status === "in_progress") {
+      this.pendingGameId = null
+      this.activeGameId = game.id
+      this.selectionTarget.hidden = true
+      this.pendingTarget.hidden = true
+      this.statusTarget.textContent = ""
+      this.clueTarget.textContent = game.clue
+      this.enumerationTarget.textContent = game.enumeration
+      this.playTarget.hidden = false
+      this.playTarget.focus()
+      this.showRemainingAttempts(game.attempts_count)
+      this.startClock(game.elapsed_seconds)
+    } else {
+      this.selectionTarget.hidden = false
+      this.statusTarget.textContent = "Esa partida ya no está en curso. Podés buscar otro críptico."
     }
   }
 
@@ -176,6 +200,7 @@ export default class extends Controller {
   }
 
   startClock(elapsedSeconds) {
+    clearInterval(this.clockInterval)
     const receivedAt = performance.now()
     const tick = () => this.renderClock(elapsedSeconds + Math.floor((performance.now() - receivedAt) / 1000))
 

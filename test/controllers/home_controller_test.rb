@@ -6,6 +6,7 @@ class HomeControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "a[href=?]", new_player_path, text: "Elegí un nombre para jugar"
     assert_select "form[action=?]", games_path, count: 0
+    assert_select "[data-game-assignment-resume-url-value]", count: 0
   end
 
   test "a player can choose a difficulty without assigning a game on page load" do
@@ -63,6 +64,49 @@ class HomeControllerTest < ActionDispatch::IntegrationTest
         assert_select "[data-game-assignment-target=answer]", text: ""
         assert_select "[data-game-assignment-target=explanation]", text: ""
       end
+    end
+  end
+
+  test "returning to play offers recovery of the same unstarted game" do
+    post player_url, params: { player: { name: "Crucigramista" } }
+    post games_url, params: { difficulty: "medio" }
+    pending = response.parsed_body
+
+    get root_url
+
+    assert_response :success
+    assert_select "[data-game-assignment-resume-url-value=?]", game_path(pending.fetch("id"))
+    assert_select "[data-game-assignment-target=selection][hidden]"
+    get game_url(pending.fetch("id"))
+    assert_equal "pending", response.parsed_body.fetch("status")
+    assert_nil response.parsed_body.fetch("started_at")
+  end
+
+  test "returning to play offers recovery only for the current player's running game" do
+    post player_url, params: { player: { name: "Crucigramista" } }
+    post games_url, params: { difficulty: "medio" }
+    id = response.parsed_body.fetch("id")
+    post start_game_url(id)
+    started_at = response.parsed_body.fetch("started_at")
+    post attempt_game_url(id), params: { answer: "frazada" }
+
+    get root_url
+
+    assert_response :success
+    assert_select "[data-game-assignment-resume-url-value=?]", game_path(id)
+    assert_select "[data-game-assignment-target=selection][hidden]"
+    get game_url(id)
+    assert_equal "in_progress", response.parsed_body.fetch("status")
+    assert_equal 1, response.parsed_body.fetch("attempts_count")
+    assert_equal started_at, response.parsed_body.fetch("started_at")
+
+    open_session do |other_browser|
+      other_browser.post player_url, params: { player: { name: "Otro jugador" } }
+      other_browser.get root_url
+      other_browser.assert_response :success
+      other_browser.assert_select "[data-game-assignment-resume-url-value]", count: 0
+      other_browser.get game_url(id)
+      other_browser.assert_response :not_found
     end
   end
 
