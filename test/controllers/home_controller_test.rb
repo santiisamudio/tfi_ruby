@@ -23,8 +23,8 @@ class HomeControllerTest < ActionDispatch::IntegrationTest
         end
       end
       assert_select "button[type=submit]", text: "Buscar críptico"
-      assert_select "[role=status]", text: ""
     end
+    assert_select "[data-game-assignment-target=status][role=status]", text: ""
   end
 
   test "the start control and play area stay hidden until the player requests a game" do
@@ -33,7 +33,7 @@ class HomeControllerTest < ActionDispatch::IntegrationTest
     get root_url
 
     assert_response :success
-    assert_select "form[data-game-assignment-start-url-value=?]", start_game_path("__game__") do
+    assert_select "[data-game-assignment-start-url-value=?]", start_game_path("__game__") do
       assert_select "[data-game-assignment-target=pending][hidden]" do
         assert_select "button[type=button]", text: "Jugar"
       end
@@ -41,6 +41,27 @@ class HomeControllerTest < ActionDispatch::IntegrationTest
         assert_select "[data-game-assignment-target=clue]", text: ""
         assert_select "[data-game-assignment-target=enumeration]", text: ""
         assert_select "[role=timer]", text: ""
+      end
+    end
+  end
+
+  test "the answer form belongs to the play area and the result starts hidden and empty" do
+    post player_url, params: { player: { name: "Crucigramista" } }
+
+    get root_url
+
+    assert_response :success
+    assert_select "form[action=?] form", games_path, count: 0
+    assert_select "[data-game-assignment-target=play][hidden]" do
+      assert_select "form[action=?][method=post]", attempt_game_path("__game__") do
+        assert_select "label[for=answer]", text: "Tu respuesta"
+        assert_select "input#answer[name=answer][required]"
+        assert_select "button[type=submit]", text: "Responder"
+        assert_select "[role=status]", text: ""
+      end
+      assert_select "[data-game-assignment-target=result][hidden]" do
+        assert_select "[data-game-assignment-target=answer]", text: ""
+        assert_select "[data-game-assignment-target=explanation]", text: ""
       end
     end
   end
