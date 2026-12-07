@@ -20,6 +20,11 @@ User.find_or_create_by!(email_address: "admin2@rubipticos.test") do |user|
   user.role = "admin"
 end
 
+setting = AppSetting.first_or_create!
+if setting.source_url.blank?
+  setting.update!(source_url: "https://ecorrons.github.io/cryptics-api/v1/cryptics.json")
+end
+
 sync = Catalog::Synchronize.call
 puts I18n.t("catalog.sync_results.#{sync.status}", raise: true)
 puts I18n.t(

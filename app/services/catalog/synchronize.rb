@@ -14,8 +14,8 @@ class Catalog::Synchronize
   }.freeze
   LIST_FIELDS = %w[definiciones indicadores material].freeze
 
-  def self.call(source_url: Catalog::Download::DEFAULT_SOURCE_URL, user: nil)
-    new(source_url: source_url, user: user).call
+  def self.call(user: nil)
+    new(source_url: AppSetting.first!.source_url, user: user).call
   end
 
   def initialize(source_url:, user:)

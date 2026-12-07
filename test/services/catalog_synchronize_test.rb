@@ -4,6 +4,7 @@ require "minitest/mock"
 class CatalogSynchronizeTest < ActiveSupport::TestCase
   setup do
     @source_url = "https://example.com/cryptics.json"
+    AppSetting.first!.update!(source_url: @source_url)
     @mate = entry_for(cryptics(:mate))
     @camisa = entry_for(cryptics(:camisa))
     @catalog = {
@@ -128,11 +129,13 @@ class CatalogSynchronizeTest < ActiveSupport::TestCase
     synchronize
     other_url = "https://other.example.com/catalog.json"
     other_catalog = @catalog.merge("cripticos" => [ @mate ])
+    AppSetting.first!.update!(source_url: other_url)
     Catalog::Download.stub(:call, other_catalog) do
-      Catalog::Synchronize.call(source_url: other_url)
+      Catalog::Synchronize.call
     end
     assert_not cryptics(:camisa).reload.active?
 
+    AppSetting.first!.update!(source_url: @source_url)
     result = synchronize
 
     assert_equal "success", result.status
@@ -206,7 +209,7 @@ class CatalogSynchronizeTest < ActiveSupport::TestCase
     failure = ->(**) { raise Catalog::Download::Error.new(:invalid_json) }
 
     result = Catalog::Download.stub(:call, failure) do
-      Catalog::Synchronize.call(source_url: @source_url)
+      Catalog::Synchronize.call
     end
 
     assert_equal "failed", result.status
@@ -221,7 +224,7 @@ class CatalogSynchronizeTest < ActiveSupport::TestCase
     assert_no_difference [ "Cryptic.count", "CatalogSync.count" ] do
       Catalog::Download.stub(:call, download) do
         assert_raises(ActiveRecord::RecordInvalid) do
-          Catalog::Synchronize.call(source_url: @source_url, user: users(:two))
+          Catalog::Synchronize.call(user: users(:two))
         end
       end
     end
@@ -244,6 +247,29 @@ class CatalogSynchronizeTest < ActiveSupport::TestCase
     assert_equal before, Cryptic.order(:id).map(&:attributes)
   end
 
+  test "requires a settings record before downloading or writing" do
+    AppSetting.delete_all
+    download = ->(**) { flunk "Missing settings must not trigger a download" }
+
+    assert_no_difference [ "Cryptic.count", "CatalogSync.count" ] do
+      Catalog::Download.stub(:call, download) do
+        assert_raises(ActiveRecord::RecordNotFound) { Catalog::Synchronize.call }
+      end
+    end
+  end
+
+  test "rejects a blank configured URL before downloading or writing" do
+    AppSetting.first!.update!(source_url: "")
+    download = ->(**) { flunk "A blank URL must not trigger a download" }
+
+    assert_no_difference [ "Cryptic.count", "CatalogSync.count" ] do
+      Catalog::Download.stub(:call, download) do
+        error = assert_raises(ActiveRecord::RecordInvalid) { Catalog::Synchronize.call }
+        assert error.record.errors.of_kind?(:source_url, :blank)
+      end
+    end
+  end
+
   private
     def entry_for(cryptic)
       { "id" => cryptic.source_id }.merge(
@@ -257,7 +283,7 @@ class CatalogSynchronizeTest < ActiveSupport::TestCase
         @catalog
       }
       Catalog::Download.stub(:call, download) do
-        Catalog::Synchronize.call(source_url: @source_url, user: user)
+        Catalog::Synchronize.call(user: user)
       end
     end
 end

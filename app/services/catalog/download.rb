@@ -3,8 +3,6 @@ require "json"
 require "timeout"
 
 class Catalog::Download
-  DEFAULT_SOURCE_URL = "https://ecorrons.github.io/cryptics-api/v1/cryptics.json".freeze
-  # DEFAULT_SOURCE_URL = "https://ecorrons.github.io/cryptics-api/v1/cryptics_with_errors.json".freeze
   TIMEOUT_SECONDS = 10
 
   class Error < StandardError
@@ -16,7 +14,7 @@ class Catalog::Download
     end
   end
 
-  def self.call(source_url: DEFAULT_SOURCE_URL)
+  def self.call(source_url:)
     uri = parse_url(source_url)
     response = Timeout.timeout(TIMEOUT_SECONDS) do
       http = Net::HTTP.new(uri.host, uri.port)
