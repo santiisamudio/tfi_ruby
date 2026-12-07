@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_07_174656) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_07_190958) do
   create_table "app_settings", force: :cascade do |t|
     t.string "source_url", default: "https://ecorrons.github.io/cryptics-api/v1/cryptics.json", null: false
     t.text "welcome_text"
@@ -88,6 +88,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_174656) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["name"], name: "index_difficulty_settings_on_name", unique: true
+    t.check_constraint "multiplier > 0 AND multiplier <= 5", name: "difficulty_settings_multiplier_range"
+    t.check_constraint "name IN ('facil', 'medio', 'avanzado')", name: "difficulty_settings_name_allowed"
   end
 
   create_table "games", force: :cascade do |t|
@@ -138,8 +140,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_174656) do
 
   create_table "score_types", force: :cascade do |t|
     t.string "name", null: false
-    t.integer "points", default: 0, null: false
-    t.decimal "multiplier", precision: 8, scale: 2, default: "1.0", null: false
+    t.integer "points", default: 100, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["name"], name: "index_score_types_on_name", unique: true

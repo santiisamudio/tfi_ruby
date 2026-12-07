@@ -20,9 +20,27 @@ es:
       invalid_catalog: El catálogo debe contener version, generado y fuente como textos no vacíos, y cripticos como lista.
       empty_catalog: El catálogo está vacío; no se modificaron crípticos.
       no_valid_cryptics: Todas las entradas fueron rechazadas; se conservó el catálogo local sin desactivar crípticos.
-      invalid_source_ids: El catálogo contiene entradas sin un ID válido; no se modificaron crípticos.
+      missing_source_id: "La entrada %{position} del catálogo no tiene un ID válido; se salteó."
       duplicate_source_id: El ID aparece más de una vez en el catálogo; se rechazaron todas sus entradas.
       invalid_field: "El campo %{field} tiene un formato incorrecto."
+  difficulties:
+    facil: Fácil
+    medio: Medio
+    avanzado: Avanzado
+  puzzle_types:
+    anagrama: Anagrama
+    oculta: Oculta
+    charada: Charada
+    contenedor: Contenedor
+    inversion: Inversión
+    supresion: Supresión
+    homofono: Homófono
+    doble_definicion: Doble definición
+    iniciales: Iniciales
+    finales: Finales
+    sustitucion: Sustitución
+    simbolos: Símbolos
+    combinada: Combinada
   scores:
     errors:
       type_points: Los puntos del tipo deben ser un entero entre 10 y 1000.
@@ -144,12 +162,18 @@ es:
       score_type:
         name: Tipo
         points: Puntos base
+      difficulty_setting:
+        name: Dificultad
         multiplier: Multiplicador
       app_setting:
         source_url: URL de origen del catálogo
         welcome_text: Texto de bienvenida
     errors:
       models:
+        user:
+          attributes:
+            base:
+              last_admin: Tiene que quedar al menos un administrador activo.
         catalog_sync:
           attributes:
             user:

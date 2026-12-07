@@ -66,7 +66,10 @@ class CatalogSynchronizeTest < ActiveSupport::TestCase
   end
 
   test "deactivates absent cryptics without deleting games and reactivates returning entries" do
-    game = Game.create!(player: players(:newbie), cryptic: cryptics(:camisa))
+    game = Game.create!(
+      player: players(:newbie), cryptic: cryptics(:camisa), status: "won",
+      started_at: 2.minutes.ago, finished_at: 1.minute.ago, attempts_count: 1, points: 100
+    )
     @catalog["cripticos"] = [ @mate ]
 
     result = synchronize

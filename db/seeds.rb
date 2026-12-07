@@ -20,9 +20,21 @@ User.find_or_create_by!(email_address: "admin2@rubipticos.test") do |user|
   user.role = "admin"
 end
 
+User.find_or_create_by!(email_address: "editor@rubipticos.test") do |user|
+  user.password = "1234"
+  user.password_confirmation = "1234"
+  user.role = "editor"
+end
+
 setting = AppSetting.first_or_create!
 if setting.source_url.blank?
   setting.update!(source_url: "https://ecorrons.github.io/cryptics-api/v1/cryptics.json")
+end
+
+Cryptic::PUZZLE_TYPES.each do |type|
+  ScoreType.find_or_create_by!(name: type) do |score_type|
+    score_type.points = 100
+  end
 end
 
 { "facil" => 1, "medio" => 2, "avanzado" => 3 }.each do |name, multiplier|
@@ -48,8 +60,6 @@ end
 abort I18n.t("catalog.seed_failed", raise: true) if sync.status == "failed"
 
 if Rails.env.development?
-  multipliers = { "facil" => 1, "medio" => 2, "avanzado" => 3 }
-
   seed_players = [
     { name: "Lucía", games: [
       { days_ago: 8, difficulty: "facil", hints: 0, seconds: 45 },
@@ -127,8 +137,8 @@ if Rails.env.development?
       if status == "won"
         streak = StreakUpdater.call(player: player, today: finished_at.to_date)
         points = ScoreCalculator.call(
-          type_points: 100,
-          difficulty_multiplier: multipliers[game_data[:difficulty]],
+          type_points: ScoreType.find_by!(name: cryptic.puzzle_type).points,
+          difficulty_multiplier: DifficultySetting.find_by!(name: game_data[:difficulty]).multiplier,
           difficulty: game_data[:difficulty],
           duration_seconds: game_data[:seconds],
           hints_count: game_data[:hints],
@@ -155,11 +165,4 @@ if Rails.env.development?
   end
 
   puts "Jugadores de prueba: #{Player.count}. Partidas: #{Game.count}."
-end
-
-Cryptic::PUZZLE_TYPES.each do |type|
-  ScoreType.find_or_create_by!(name: type) do |score_type|
-    score_type.points = 100
-    score_type.multiplier = 1.0
-  end
 end

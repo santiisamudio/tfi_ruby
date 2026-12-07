@@ -25,7 +25,7 @@ class GamesDailyActionsTest < ActiveSupport::TestCase
   end
 
   test "daily minimum is twice the normal minimum" do
-    score_types(:contenedor).update!(points: 10, multiplier: 0.1)
+    score_types(:contenedor).update!(points: 10)
     Games::Start.call(**@parameters)
     (1..4).each { |level| Games::Hint.call(**@parameters, level: level) }
 

@@ -11,6 +11,10 @@ module Admin
           score_type = ScoreType.find(id)
           score_type.update!(attributes)
         end
+        difficulty_setting_params.each do |id, attributes|
+          difficulty_setting = DifficultySetting.find(id)
+          difficulty_setting.update!(attributes)
+        end
       end
 
       redirect_to admin_score_types_path, notice: "Puntajes y multiplicadores actualizados."
@@ -23,12 +27,15 @@ module Admin
 
     def set_score_types
       @score_types = ScoreType.order(:name)
+      @difficulty_settings = DifficultySetting.in_order_of(:name, Cryptic::DIFFICULTIES)
     end
 
     def score_type_params
-      params.require(:score_types).to_unsafe_h.transform_values do |attributes|
-        attributes.slice("points", "multiplier")
-      end
+      params.expect(score_types: [ [ :points ] ])
+    end
+
+    def difficulty_setting_params
+      params.expect(difficulty_settings: [ [ :multiplier ] ])
     end
   end
 end

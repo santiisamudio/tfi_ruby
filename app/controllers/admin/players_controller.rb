@@ -4,17 +4,30 @@ module Admin
     before_action :set_player, only: %i[block unblock]
 
     def index
-      @players = Player.order(score: :desc, name: :asc)
+      @players = Player.order(:name)
+
+      if params[:name].present?
+        name = ActiveRecord::Base.sanitize_sql_like(params[:name].strip.downcase)
+        @players = @players.where("normalized_name LIKE ?", "%#{name}%")
+      end
+
+      if params[:status] == "active"
+        @players = @players.not_blocked
+      elsif params[:status] == "blocked"
+        @players = @players.where.not(blocked_at: nil)
+      end
+
+      @players = @players.page(params[:page]).per(PER_PAGE)
     end
 
     def block
       @player.update!(blocked_at: Time.current)
-      redirect_to admin_players_path, notice: "Jugador bloqueado correctamente."
+      redirect_back_or_to admin_players_path, notice: "Jugador bloqueado correctamente."
     end
 
     def unblock
       @player.update!(blocked_at: nil)
-      redirect_to admin_players_path, notice: "Jugador desbloqueado correctamente."
+      redirect_back_or_to admin_players_path, notice: "Jugador desbloqueado correctamente."
     end
 
     def reset_leaderboard

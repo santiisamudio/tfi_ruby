@@ -72,7 +72,7 @@ class Admin::CatalogSyncsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_not_includes response.body, @sync.source_url
-    assert_select "dd", text: "Seeds"
+    assert_select "td", text: "Seeds"
     assert_select "h3", text: "cr-021"
     assert_select "li", text: "<script>alert(1)</script>"
     assert_select "li script", count: 0

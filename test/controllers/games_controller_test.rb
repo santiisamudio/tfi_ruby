@@ -128,7 +128,7 @@ class GamesControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "answers use configured type points and difficulty multipliers and ignore client points" do
-    score_types(:contenedor).update!(points: 160, multiplier: 1.5)
+    score_types(:contenedor).update!(points: 160)
     { "facil" => 168, "medio" => 336, "avanzado" => 504 }.each do |difficulty, points|
       cryptic = Cryptic.create!(
         **cryptics(:camisa).attributes.except("id", "created_at", "updated_at"),

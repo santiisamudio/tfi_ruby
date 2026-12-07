@@ -1,35 +1,53 @@
 <div class="admin-page">
   <div class="admin-header">
     <h1>Puntajes y multiplicadores</h1>
-    <p>Configurá los puntos base y el multiplicador de cada tipo de críptico.</p>
+    <p>Configurá los puntos de cada tipo de críptico y el multiplicador de cada dificultad.</p>
   </div>
 
   <div class="admin-card">
-    <h3>Valores de puntuación</h3>
     <%= form_with url: admin_score_types_path, method: :patch do %>
+      <h3>Puntos por tipo</h3>
       <div class="table-responsive">
         <table>
           <thead>
             <tr>
               <th>Tipo de críptico</th>
               <th>Puntos base</th>
-              <th>Multiplicador</th>
             </tr>
           </thead>
           <tbody>
             <% @score_types.each do |score_type| %>
               <tr>
                 <td>
-                  <strong><%= score_type.name.humanize %></strong>
+                  <strong><%= t("puzzle_types.#{score_type.name}") %></strong>
                   <%= hidden_field_tag "score_types[#{score_type.id}][name]", score_type.name %>
                 </td>
                 <td>
                   <%= number_field_tag "score_types[#{score_type.id}][points]",
                     score_type.points, min: 10, max: 1000, required: true %>
                 </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Multiplicador por dificultad</h3>
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>Dificultad</th>
+              <th>Multiplicador</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @difficulty_settings.each do |difficulty_setting| %>
+              <tr>
+                <td><strong><%= t("difficulties.#{difficulty_setting.name}") %></strong></td>
                 <td>
-                  <%= number_field_tag "score_types[#{score_type.id}][multiplier]",
-                    score_type.multiplier, min: 0.01, max: 5, step: 0.01, required: true %>
+                  <%= number_field_tag "difficulty_settings[#{difficulty_setting.id}][multiplier]",
+                    difficulty_setting.multiplier, min: 0.01, max: 5, step: 0.01, required: true %>
                 </td>
               </tr>
             <% end %>
@@ -40,6 +58,4 @@
       <%= submit_tag "Guardar cambios" %>
     <% end %>
   </div>
-
-  <%= link_to "← Volver al panel", admin_root_path, class: "admin-btn-outline" %>
 </div>
