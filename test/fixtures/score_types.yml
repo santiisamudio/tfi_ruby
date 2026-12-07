@@ -1,11 +1,11 @@
 # Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
 
 one:
-  name: Normal
-  points: 1
-  multiplier: 9.99
+  name: charada
+  points: 100
+  multiplier: 1.0
 
 two:
-  name: Bonus
-  points: 1
-  multiplier: 9.99
+  name: simbolos
+  points: 100
+  multiplier: 1.0

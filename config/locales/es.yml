@@ -136,6 +136,18 @@ es:
         current_streak: Racha actual
         best_streak: Mejor racha
         last_streak_on: Último día de la racha
+      user:
+        email_address: Email
+        password: Contraseña
+        password_confirmation: Confirmación de la contraseña
+        role: Rol
+      score_type:
+        name: Tipo
+        points: Puntos base
+        multiplier: Multiplicador
+      app_setting:
+        source_url: URL de origen del catálogo
+        welcome_text: Texto de bienvenida
     errors:
       models:
         catalog_sync:

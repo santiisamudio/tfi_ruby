@@ -7,7 +7,7 @@ class User < ApplicationRecord
 
   ROLES = %w[admin editor].freeze
 
-  validates :email_address, presence: true, uniqueness: true
+  validates :email_address, presence: true, uniqueness: true, format: { with: URI::MailTo::EMAIL_REGEXP }
   validates :role, inclusion: { in: ROLES }
 
   def admin?
