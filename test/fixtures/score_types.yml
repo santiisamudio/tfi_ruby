@@ -1,11 +1,11 @@
 # Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
 
-one:
-  name: Normal
-  points: 1
-  multiplier: 9.99
+contenedor:
+  name: contenedor
+  points: 100
+  multiplier: 2
 
-two:
-  name: Bonus
-  points: 1
-  multiplier: 9.99
+oculta:
+  name: oculta
+  points: 100
+  multiplier: 1

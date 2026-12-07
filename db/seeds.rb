@@ -25,6 +25,12 @@ if setting.source_url.blank?
   setting.update!(source_url: "https://ecorrons.github.io/cryptics-api/v1/cryptics.json")
 end
 
+{ "facil" => 1, "medio" => 2, "avanzado" => 3 }.each do |name, multiplier|
+  DifficultySetting.find_or_create_by!(name: name) do |difficulty_setting|
+    difficulty_setting.multiplier = multiplier
+  end
+end
+
 sync = Catalog::Synchronize.call
 puts I18n.t("catalog.sync_results.#{sync.status}", raise: true)
 puts I18n.t(

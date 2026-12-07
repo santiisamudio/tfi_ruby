@@ -1,0 +1,11 @@
+facil:
+  name: facil
+  multiplier: 1
+
+medio:
+  name: medio
+  multiplier: 2
+
+avanzado:
+  name: avanzado
+  multiplier: 3

@@ -127,8 +127,9 @@ class GamesControllerTest < ActionDispatch::IntegrationTest
     assert_response :unauthorized
   end
 
-  test "answers use temporary server scoring for every difficulty and ignore client points" do
-    { "facil" => 105, "medio" => 131, "avanzado" => 158 }.each do |difficulty, points|
+  test "answers use configured type points and difficulty multipliers and ignore client points" do
+    score_types(:contenedor).update!(points: 160, multiplier: 1.5)
+    { "facil" => 168, "medio" => 336, "avanzado" => 504 }.each do |difficulty, points|
       cryptic = Cryptic.create!(
         **cryptics(:camisa).attributes.except("id", "created_at", "updated_at"),
         source_id: "attempt-#{difficulty}", difficulty: difficulty
@@ -187,7 +188,7 @@ class GamesControllerTest < ActionDispatch::IntegrationTest
 
       assert_response :success
       assert_equal "won", response.parsed_body["status"]
-      assert_equal 106, response.parsed_body["points"]
+      assert_equal 168, response.parsed_body["points"]
       assert_equal 360, response.parsed_body["elapsed_seconds"]
     end
   end
