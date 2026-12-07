@@ -14,6 +14,12 @@ User.find_or_create_by!(email_address: "admin@rubipticos.test") do |user|
   user.role = "admin"
 end
 
+User.find_or_create_by!(email_address: "admin2@rubipticos.test") do |user|
+  user.password = "1234"
+  user.password_confirmation = "1234"
+  user.role = "admin"
+end
+
 sync = Catalog::Synchronize.call
 puts I18n.t("catalog.sync_results.#{sync.status}", raise: true)
 puts I18n.t(

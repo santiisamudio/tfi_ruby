@@ -40,6 +40,6 @@ class Admin::PlayersControllerTest < ActionDispatch::IntegrationTest
 
     patch reset_leaderboard_admin_players_url
 
-    assert_redirected_to root_url
+    assert_redirected_to admin_root_url
   end
 end

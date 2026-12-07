@@ -45,9 +45,13 @@ module Admin
     end
 
     def deactivate
-      @user.update!(active: false)
-      @user.sessions.destroy_all
-      redirect_to admin_users_path, notice: "Usuario desactivado."
+      if @user == Current.user
+        redirect_to admin_users_path, alert: "No podés desactivar tu propia cuenta."
+      else
+        @user.update!(active: false)
+        @user.sessions.destroy_all
+        redirect_to admin_users_path, notice: "Usuario desactivado."
+      end
     end
 
     private

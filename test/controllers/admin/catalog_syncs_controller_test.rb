@@ -34,12 +34,12 @@ class Admin::CatalogSyncsControllerTest < ActionDispatch::IntegrationTest
     download = ->(**) { flunk "Editor must not download" }
     Catalog::Download.stub(:call, download) do
       get admin_catalog_syncs_path
-      assert_redirected_to root_path
+      assert_redirected_to admin_root_path
       get admin_catalog_sync_path(@sync)
-      assert_redirected_to root_path
+      assert_redirected_to admin_root_path
       assert_no_difference "CatalogSync.count" do
         post admin_catalog_syncs_path
-        assert_redirected_to root_path
+        assert_redirected_to admin_root_path
       end
     end
   end

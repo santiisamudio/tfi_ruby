@@ -273,9 +273,33 @@ $admin-light: #fff1f3;
   button.admin-btn-outline {
     font-family: inherit;
   }
+
+  .admin-disabled {
+    display: inline-block;
+    cursor: not-allowed;
+  }
+
+  .admin-btn:disabled,
+  .admin-btn-outline:disabled {
+    opacity: .45;
+    pointer-events: none;
+  }
 }
 
 .admin-page form.button_to {
   display: inline-block;
   margin: 0 4px 4px 0;
+}
+
+.admin-navbar {
+  background: linear-gradient(120deg, $admin-dark, $admin-red);
+}
+
+.admin-page.admin-auth {
+  max-width: 28rem;
+  margin: 2rem auto 0;
+
+  a:not([class]) {
+    color: $admin-red;
+  }
 }
