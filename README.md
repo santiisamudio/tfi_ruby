@@ -11,7 +11,7 @@ El catálogo de crípticos se sincroniza desde una API JSON.
 
 ## Requisitos
 
-- Ruby 3.4.12
+- Ruby 3.4.13
 - Node.js 26.13.0 y Yarn 1.22
 - Git
 
