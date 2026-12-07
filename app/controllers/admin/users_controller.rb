@@ -26,12 +26,12 @@ module Admin
 
     def update
       attributes = user_params
-    
+
       if attributes[:password].blank?
         attributes.delete(:password)
         attributes.delete(:password_confirmation)
       end
-    
+
       if @user.update(attributes)
         redirect_to admin_users_path, notice: "Usuario actualizado correctamente."
       else
