@@ -62,13 +62,6 @@ class Player < ApplicationRecord
     last_streak_on == today
   end
 
-  def streak_dates(today = Date.current)
-    return [] unless streak_alive?(today) && current_streak > 0
-
-    first_day = last_streak_on - (current_streak - 1)
-    (first_day..last_streak_on).to_a
-  end
-
   def streak_position
     index = Player.streak_ranking.pluck(:id).index(id)
     if index

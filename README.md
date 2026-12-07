@@ -26,6 +26,15 @@ bin/setup
 
 `bin/setup` instala las gemas (Rails incluido) y los paquetes de Yarn, prepara la base de datos y levanta la aplicación en http://localhost:3000. Se detiene con `Ctrl+C`.
 
+## Admin de prueba
+
+Los seeds crean un administrador para entrar a http://localhost:3000/admin:
+
+- Email: `admin@rubipticos.test`
+- Contraseña: `1234`
+
+Si la base ya existía, se agrega con `bin/rails db:seed`.
+
 ## Uso diario
 
 ```bash
