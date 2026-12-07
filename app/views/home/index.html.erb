@@ -3,6 +3,10 @@
 <div class="player-module game-page mx-auto text-center">
   <h1>Jugar</h1>
 
+  <% if @welcome_text.present? %>
+    <%= simple_format(@welcome_text, class: "mx-auto") %>
+  <% end %>
+
   <% if current_player.nil? %>
     <p class="lead-sentence mx-auto">Para buscar tu primer críptico, elegí un nombre.</p>
     <%= link_to "Elegí un nombre para jugar", new_player_path, class: "btn btn-primary" %>
