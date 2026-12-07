@@ -1,17 +1,38 @@
 Rails.application.routes.draw do
   root "home#index"
-
   namespace :admin do
     root "dashboard#index"
+    resource :settings, only: %i[edit update]
+    resources :score_types, only: [:index] do
+      patch :update, on: :collection
+    end
+
     resources :catalog_syncs, only: %i[index show create]
+    resources :cryptics, only: [:index] do
+      patch :activate, on: :member
+      patch :deactivate, on: :member
+    end
+
+    resources :users, except: :destroy do
+      patch :activate, on: :member
+      patch :deactivate, on: :member
+    end
+
+    resources :players, only: [ :index ] do
+      patch :block, on: :member
+      patch :unblock, on: :member
+      patch :reset_leaderboard, on: :collection
+    end
   end
+
   resource :session
   resources :passwords, param: :token
 
-  resource :player, only: %i[ new create edit update destroy ]
+  resource :player, only: %i[new create edit update destroy]
   resource :streak, only: :show
   resource :leaderboard, only: :show
   resources :chatbot_nodes, only: :show, path: "chatbot"
+
   resources :games, only: %i[create show], defaults: { format: :json } do
     post :daily, on: :collection
     member do
@@ -22,16 +43,6 @@ Rails.application.routes.draw do
       get :share
     end
   end
-  # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 
-  # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.
-  # Can be used by load balancers and uptime monitors to verify that the app is live.
   get "up" => "rails/health#show", as: :rails_health_check
-
-  # Render dynamic PWA files from app/views/pwa/* (remember to link manifest in application.html.erb)
-  # get "manifest" => "rails/pwa#manifest", as: :pwa_manifest
-  # get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker
-
-  # Defines the root path route ("/")
-  # root "posts#index"
 end

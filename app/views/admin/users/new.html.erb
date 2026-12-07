@@ -1,0 +1,38 @@
+<div class="admin-page">
+  <div class="admin-header">
+    <h1>Crear usuario</h1>
+    <p>Registrá una nueva cuenta y asignale un rol.</p>
+  </div>
+
+  <div class="admin-card">
+    <%= form_with model: [:admin, @user] do |form| %>
+      <% if @user.errors.any? %>
+        <div class="admin-error">
+          <strong>Se encontraron errores:</strong>
+          <ul>
+            <% @user.errors.full_messages.each do |message| %>
+              <li><%= message %></li>
+            <% end %>
+          </ul>
+        </div>
+      <% end %>
+
+      <%= form.label :email_address, "Correo electrónico" %>
+      <%= form.email_field :email_address, required: true %>
+
+      <%= form.label :password, "Contraseña" %>
+      <%= form.password_field :password, required: true %>
+
+      <%= form.label :password_confirmation, "Confirmar contraseña" %>
+      <%= form.password_field :password_confirmation, required: true %>
+
+      <%= form.label :role, "Rol" %>
+      <%= form.select :role, [["Administrador", "admin"], ["Editor de puntajes", "editor"]] %>
+
+      <div class="admin-actions mt-3">
+        <%= form.submit "Crear usuario" %>
+        <%= link_to "Cancelar", admin_users_path, class: "admin-btn-outline" %>
+      </div>
+    <% end %>
+  </div>
+</div>

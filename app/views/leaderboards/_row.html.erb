@@ -18,11 +18,11 @@
     <%= render "leaderboards/no_data" %>
     <%= render "leaderboards/no_data" %>
   <% end %>
-  <td><%= days_count(player.active_streak) %></td>
+  <td><%= days_count(player.leaderboard_active_streak) %></td>
   <td>
-    <% if player.best_streak > 0 %>
-      <span class="tile tile--badge" title="Racha más alta: <%= days_count(player.best_streak) %>">
-        <%= player.best_streak %><span class="visually-hidden"><%= player.best_streak == 1 ? " día" : " días" %></span>
+    <% if player.leaderboard_best_streak > 0 %>
+      <span class="tile tile--badge" title="Racha más alta: <%= days_count(player.leaderboard_best_streak) %>">
+        <%= player.leaderboard_best_streak %><span class="visually-hidden"><%= player.leaderboard_best_streak == 1 ? " día" : " días" %></span>
       </span>
     <% end %>
   </td>
