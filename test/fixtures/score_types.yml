@@ -1,11 +1,11 @@
 # Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
 
-one:
-  name: charada
+contenedor:
+  name: contenedor
   points: 100
-  multiplier: 1.0
+  multiplier: 2
 
-two:
-  name: simbolos
+oculta:
+  name: oculta
   points: 100
-  multiplier: 1.0
+  multiplier: 1

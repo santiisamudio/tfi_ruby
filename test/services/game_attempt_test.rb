@@ -6,7 +6,7 @@ class GameAttemptTest < ActiveSupport::TestCase
     @game = @player.games.create!(
       cryptic: cryptics(:camisa), status: "in_progress", started_at: 1.minute.ago
     )
-    @parameters = { player: @player, game_id: @game.id, type_points: 100, difficulty_multiplier: 2 }
+    @parameters = { player: @player, game_id: @game.id }
   end
 
   test "rejects empty and malformed answers without consuming attempts" do
@@ -55,9 +55,11 @@ class GameAttemptTest < ActiveSupport::TestCase
     assert_equal 5, game.attempts_count
   end
 
-  test "rolls back attempt and streak when scoring fails" do
-    assert_raises(ArgumentError) do
-      Games::Attempt.call(**@parameters, answer: "CAMISA", difficulty_multiplier: 0)
+  test "rolls back attempt and streak when the type configuration is missing" do
+    score_types(:contenedor).destroy!
+
+    assert_raises(ActiveRecord::RecordNotFound) do
+      Games::Attempt.call(**@parameters, answer: "CAMISA")
     end
 
     assert_equal "in_progress", @game.reload.status
@@ -76,7 +78,8 @@ class GameAttemptTest < ActiveSupport::TestCase
     second = @player.games.create!(
       cryptic: cryptics(:mate), status: "in_progress", started_at: Time.current
     )
-    Games::Attempt.call(**@parameters, game_id: second.id, answer: "MATE", difficulty_multiplier: 1)
+    game = Games::Attempt.call(**@parameters, game_id: second.id, answer: "MATE")
+    assert_equal 105, game.points
     assert_equal 1, @player.reload.current_streak
   end
 

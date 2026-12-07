@@ -13,31 +13,30 @@ class GamesDailyActionsTest < ActiveSupport::TestCase
     assert_equal "in_progress", @game.reload.status
     assert_equal({ level: 1, puzzle_type: "contenedor" }, Games::Hint.call(**@parameters, level: 1))
 
-    won = Games::Attempt.call(**@parameters, answer: "CAMISA", type_points: 100, difficulty_multiplier: 2)
+    won = Games::Attempt.call(**@parameters, answer: "CAMISA")
     assert_equal "won", won.status
     assert_equal 336, won.points
     assert_equal 1, @player.reload.current_streak
 
-    repeated = Games::Attempt.call(**@parameters, answer: "CAMISA", type_points: 100, difficulty_multiplier: 2)
+    repeated = Games::Attempt.call(**@parameters, answer: "CAMISA")
     assert_equal 336, repeated.points
     assert_equal 1, repeated.attempts_count
     assert_equal 1, @player.reload.current_streak
   end
 
   test "daily minimum is twice the normal minimum" do
+    score_types(:contenedor).update!(points: 10, multiplier: 0.1)
     Games::Start.call(**@parameters)
     (1..4).each { |level| Games::Hint.call(**@parameters, level: level) }
 
-    game = Games::Attempt.call(
-      **@parameters, answer: "CAMISA", type_points: 10, difficulty_multiplier: 0.1
-    )
+    game = Games::Attempt.call(**@parameters, answer: "CAMISA")
     assert_equal 20, game.points
   end
 
   test "daily fifth wrong answer gives zero points and no streak" do
     Games::Start.call(**@parameters)
     5.times do
-      Games::Attempt.call(**@parameters, answer: "otra", type_points: 100, difficulty_multiplier: 2)
+      Games::Attempt.call(**@parameters, answer: "otra")
     end
 
     assert_equal "lost", @game.reload.status
@@ -53,7 +52,7 @@ class GamesDailyActionsTest < ActiveSupport::TestCase
       actions = [
         -> { Games::Start.call(**@parameters) },
         -> { Games::Hint.call(**@parameters, level: 1) },
-        -> { Games::Attempt.call(**@parameters, answer: "CAMISA", type_points: 100, difficulty_multiplier: 2) },
+        -> { Games::Attempt.call(**@parameters, answer: "CAMISA") },
         -> { Games::Surrender.call(**@parameters) }
       ]
       actions.each do |action|

@@ -5,8 +5,10 @@ class Admin::CatalogSyncsControllerTest < ActionDispatch::IntegrationTest
   setup do
     @admin = users(:one)
     @admin.update!(role: "admin")
+    @source_url = "https://example.com/configured-catalog.json"
+    AppSetting.first!.update!(source_url: @source_url)
     @sync = CatalogSync.create!(
-      source_url: Catalog::Download::DEFAULT_SOURCE_URL,
+      source_url: @source_url,
       user: @admin, version: "v1", status: "success"
     )
   end
@@ -54,7 +56,7 @@ class Admin::CatalogSyncsControllerTest < ActionDispatch::IntegrationTest
     end
     get admin_catalog_syncs_path
     assert_response :success
-    assert_not_includes response.body, Catalog::Download::DEFAULT_SOURCE_URL
+    assert_not_includes response.body, @source_url
     assert_select "form[action=?][method=post]", admin_catalog_syncs_path
     assert_select "tbody tr", count: 20
     assert_select "a[href=?]", admin_catalog_sync_path(@sync), count: 0
@@ -76,7 +78,7 @@ class Admin::CatalogSyncsControllerTest < ActionDispatch::IntegrationTest
     assert_select "li script", count: 0
   end
 
-  test "runs synchronization with current admin and server URL not supplied parameters" do
+  test "runs synchronization with current admin and configured URL not supplied parameters" do
     sign_in_as(@admin)
     mate = cryptics(:mate)
     valid_entry = { "id" => mate.source_id }.merge(
@@ -87,7 +89,7 @@ class Admin::CatalogSyncsControllerTest < ActionDispatch::IntegrationTest
       "cripticos" => [ valid_entry, { "id" => "cr-rejected" } ]
     }
     download = ->(source_url:) {
-      assert_equal Catalog::Download::DEFAULT_SOURCE_URL, source_url
+      assert_equal @source_url, source_url
       catalog
     }
     Catalog::Download.stub(:call, download) do

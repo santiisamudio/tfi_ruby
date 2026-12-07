@@ -66,9 +66,7 @@ class GameHintTest < ActiveSupport::TestCase
 
   test "consumed hints affect the eventual winning score" do
     Games::Hint.call(**@parameters, level: 1)
-    game = Games::Attempt.call(
-      **@parameters, answer: "CAMISA", type_points: 100, difficulty_multiplier: 2
-    )
+    game = Games::Attempt.call(**@parameters, answer: "CAMISA")
 
     assert_equal 168, game.points
     assert_equal 1, game.hints_count

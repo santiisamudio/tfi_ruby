@@ -10,9 +10,9 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_07_171026) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_07_174656) do
   create_table "app_settings", force: :cascade do |t|
-    t.string "source_url"
+    t.string "source_url", default: "https://ecorrons.github.io/cryptics-api/v1/cryptics.json", null: false
     t.text "welcome_text"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
@@ -80,6 +80,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_171026) do
     t.index ["cryptic_id"], name: "index_daily_challenges_on_cryptic_id", unique: true
     t.index ["date"], name: "index_daily_challenges_on_date", unique: true
     t.index ["id", "cryptic_id"], name: "index_daily_challenges_on_id_and_cryptic_id", unique: true
+  end
+
+  create_table "difficulty_settings", force: :cascade do |t|
+    t.string "name", null: false
+    t.decimal "multiplier", precision: 8, scale: 2, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["name"], name: "index_difficulty_settings_on_name", unique: true
   end
 
   create_table "games", force: :cascade do |t|
