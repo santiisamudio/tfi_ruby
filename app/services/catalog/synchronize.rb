@@ -27,8 +27,7 @@ class Catalog::Synchronize
     catalog = Catalog::Download.call(source_url: @sync.source_url)
     @sync.version = catalog.fetch("version")
     entries = catalog.fetch("cripticos")
-    identity_error = identity_error_for(entries)
-    return record_failure(I18n.t("catalog.errors.#{identity_error}", raise: true)) if identity_error
+    return record_failure(I18n.t("catalog.errors.empty_catalog", raise: true)) if entries.empty?
 
     CatalogSync.transaction do
       # Take the database write lock before checking the last version or changing cryptics.
@@ -38,10 +37,13 @@ class Catalog::Synchronize
       if previous&.source_url == @sync.source_url && previous.version == @sync.version
         @sync.update!(status: "unchanged")
       else
-        id_counts = entries.map { |entry| entry.fetch("id") }.tally
+        source_ids = entries.select { |entry| valid_source_id?(entry) }.map { |entry| entry.fetch("id") }
+        id_counts = source_ids.tally
         valid_count = 0
-        entries.each do |entry|
-          if id_counts.fetch(entry.fetch("id")) > 1
+        entries.each_with_index do |entry, index|
+          if !valid_source_id?(entry)
+            reject_entry(nil, [ I18n.t("catalog.errors.missing_source_id", position: index + 1, raise: true) ])
+          elsif id_counts.fetch(entry.fetch("id")) > 1
             reject_entry(entry.fetch("id"), [ I18n.t("catalog.errors.duplicate_source_id", raise: true) ])
           else
             valid_count += 1 if import_entry(entry)
@@ -53,8 +55,9 @@ class Catalog::Synchronize
           }
           @sync.save!
         else
-          @sync.deactivated_count = Cryptic.active.where.not(source_id: entries.map { |entry| entry.fetch("id") })
-            .update_all(active: false, updated_at: Time.current)
+          absent_cryptics = Cryptic.active.where.not(source_id: source_ids).to_a
+          absent_cryptics.each { |cryptic| cryptic.deactivate! }
+          @sync.deactivated_count = absent_cryptics.size
           @sync.update!(status: "success")
         end
       end
@@ -65,11 +68,8 @@ class Catalog::Synchronize
   end
 
   private
-    def identity_error_for(entries)
-      return :empty_catalog if entries.empty?
-      unless entries.all? { |entry| entry.is_a?(Hash) && entry["id"].is_a?(String) && entry["id"].present? }
-        :invalid_source_ids
-      end
+    def valid_source_id?(entry)
+      entry.is_a?(Hash) && entry["id"].is_a?(String) && entry["id"].present?
     end
 
     def import_entry(entry)

@@ -11,28 +11,6 @@
         <li class="nav-item">
           <%= link_to "Panel", admin_root_path, class: ["nav-link", ("active" if controller_name == "dashboard")] %>
         </li>
-        <% if Current.user.admin? %>
-          <li class="nav-item">
-            <%= link_to "Crípticos", admin_cryptics_path, class: ["nav-link", ("active" if controller_name == "cryptics")] %>
-          </li>
-          <li class="nav-item">
-            <%= link_to "Sincronización", admin_catalog_syncs_path, class: ["nav-link", ("active" if controller_name == "catalog_syncs")] %>
-          </li>
-        <% end %>
-        <li class="nav-item">
-          <%= link_to "Puntajes", admin_score_types_path, class: ["nav-link", ("active" if controller_name == "score_types")] %>
-        </li>
-        <% if Current.user.admin? %>
-          <li class="nav-item">
-            <%= link_to "Configuración", edit_admin_settings_path, class: ["nav-link", ("active" if controller_name == "settings")] %>
-          </li>
-          <li class="nav-item">
-            <%= link_to "Jugadores", admin_players_path, class: ["nav-link", ("active" if controller_name == "players")] %>
-          </li>
-          <li class="nav-item">
-            <%= link_to "Usuarios", admin_users_path, class: ["nav-link", ("active" if controller_name == "users")] %>
-          </li>
-        <% end %>
       </ul>
 
       <div class="d-flex align-items-center gap-3">

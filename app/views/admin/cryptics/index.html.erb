@@ -85,7 +85,8 @@
               </td>
               <td>
                 <% if cryptic.active? %>
-                  <%= button_to "Desactivar", deactivate_admin_cryptic_path(cryptic), method: :patch, class: "admin-btn" %>
+                  <%= button_to "Desactivar", deactivate_admin_cryptic_path(cryptic), method: :patch, class: "admin-btn",
+                        form: { data: { turbo_confirm: "¿Desactivar este críptico? No se va a asignar más y se anulan sus partidas sin terminar. Las terminadas conservan sus puntos." } } %>
                 <% else %>
                   <%= button_to "Activar", activate_admin_cryptic_path(cryptic), method: :patch, class: "admin-btn-outline" %>
                 <% end %>
@@ -98,6 +99,4 @@
 
     <%= paginate @cryptics, window: 2 %>
   <% end %>
-
-  <%= link_to "← Volver al panel", admin_root_path, class: "admin-btn-outline" %>
 </div>

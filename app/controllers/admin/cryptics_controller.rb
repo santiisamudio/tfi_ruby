@@ -34,7 +34,7 @@ module Admin
     end
 
     def deactivate
-      @cryptic.update!(active: false)
+      @cryptic.deactivate!
       redirect_back_or_to admin_cryptics_path, notice: "Críptico desactivado."
     end
 

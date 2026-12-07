@@ -265,10 +265,6 @@ $admin-light: #fff1f3;
     margin-bottom: 18px;
   }
 
-  .admin-back {
-    margin-top: 20px;
-  }
-
   button.admin-btn,
   button.admin-btn-outline {
     font-family: inherit;
@@ -312,8 +308,9 @@ $admin-light: #fff1f3;
 .admin-page.admin-auth {
   max-width: 28rem;
   margin: 2rem auto 0;
+}
 
-  a:not([class]) {
-    color: $admin-red;
-  }
+.admin-page.admin-back {
+  padding-bottom: 0;
+  margin-bottom: 20px;
 }

@@ -1,6 +1,0 @@
-Pediste recuperar tu contraseña del panel de administración de Rubípticos.
-Podés elegir una nueva en esta página:
-<%= edit_password_url(@user.password_reset_token) %>
-
-El enlace vence en <%= distance_of_time_in_words(0, @user.password_reset_token_expires_in) %>.
-Si no lo pediste, ignorá este mail: tu contraseña no cambia.

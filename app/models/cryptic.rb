@@ -24,6 +24,13 @@ class Cryptic < ApplicationRecord
   scope :active, -> { where(active: true) }
   scope :with_difficulty, ->(difficulty) { where(difficulty: difficulty) }
 
+  def deactivate!
+    transaction do
+      games.open.destroy_all
+      update!(active: false)
+    end
+  end
+
   private
     def material_matches_answer
       return unless %w[oculta anagrama iniciales finales].include?(puzzle_type)

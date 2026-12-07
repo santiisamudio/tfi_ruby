@@ -26,7 +26,6 @@ Rails.application.routes.draw do
   end
 
   resource :session
-  resources :passwords, param: :token
 
   resource :player, only: %i[new create edit update destroy]
   resource :streak, only: :show
