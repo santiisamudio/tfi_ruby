@@ -73,9 +73,13 @@ class HomeControllerTest < ActionDispatch::IntegrationTest
     assert_select "[data-game-assignment-target=play][hidden]" do
       assert_select "form[action=?][method=post]", attempt_game_path("__game__") do
         assert_select "label[for=answer]", text: "Tu respuesta"
-        assert_select "input#answer[name=answer][required]"
+        assert_select "input#answer[name=answer][required]", count: 1
+        assert_select "[data-controller=answer-cells]" do
+          assert_select "[data-answer-cells-target=slots][hidden][aria-hidden=true]", text: ""
+          assert_select "input[data-answer-cells-target=input][name=answer]", count: 1
+        end
         assert_select "button[type=submit]", text: "Responder"
-        assert_select "[role=status]", text: ""
+        assert_select "[data-game-assignment-target=answerStatus][role=status]", text: ""
       end
       assert_select "[data-game-assignment-target=result][hidden]" do
         assert_select "[data-game-assignment-target=answer]", text: ""

@@ -15,7 +15,7 @@ export default class extends Controller {
   static targets = [
     "status", "submit", "selection", "difficulty", "pending", "start", "play", "clue", "enumeration", "clock",
     "dailyButton", "dailyLabel", "dailyDate", "dailyNotice",
-    "answerForm", "answerInput", "answerSubmit", "answerStatus", "attempts",
+    "answerForm", "answerCells", "answerInput", "answerSubmit", "answerStatus", "attempts",
     "hintPanel", "hintRequest", "hintButton", "hintCount", "hintList", "hintStatus",
     "surrenderControls", "surrenderButton", "surrenderDialog", "surrenderStatus",
     "result", "resultTitle", "points", "answer", "explanation"
@@ -48,6 +48,7 @@ export default class extends Controller {
     this.pendingGameId = null
     this.activeGameId = null
     this.answerFormTarget.reset()
+    delete this.answerCellsTarget.dataset.answerCellsEnumerationValue
     this.answerFormTarget.hidden = false
     this.answerInputTarget.readOnly = false
     this.answerSubmitTarget.disabled = false
@@ -169,6 +170,7 @@ export default class extends Controller {
       this.hintRequestTarget.hidden = false
       this.renderHints()
       this.enumerationTarget.textContent = game.enumeration
+      this.answerCellsTarget.dataset.answerCellsEnumerationValue = game.enumeration
       this.playTarget.hidden = false
       this.playTarget.focus()
       this.showRemainingAttempts(game.attempts_count)
@@ -227,6 +229,7 @@ export default class extends Controller {
       } else if (result.status === "in_progress") {
         this.showRemainingAttempts(result.attempts_count)
         this.answerInputTarget.value = ""
+        this.answerInputTarget.dispatchEvent(new Event("input"))
         this.answerStatusTarget.textContent = "No es la respuesta correcta."
       } else if (Object.hasOwn(RESULT_TITLES, result.status)) {
         this.showResult(result)

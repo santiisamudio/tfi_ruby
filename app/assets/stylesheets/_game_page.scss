@@ -1,0 +1,48 @@
+main:has(> .game-page) > .flash {
+  margin-inline: auto;
+}
+
+.game-page .lead-sentence {
+  text-wrap: balance;
+}
+
+.game-page .game-feedback:not(:empty) {
+  margin-block-start: $spacer;
+}
+
+.answer-cells {
+  position: relative;
+}
+
+.answer-cells__slots {
+  --pm-cell: clamp(2rem, 10vw, 2.75rem);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: $spacer * 0.375;
+  cursor: text;
+}
+
+.answer-cells--ready .answer-cells__input {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.answer-cells:focus-within .answer-cell-current {
+  outline: 2px solid var(--pm-ruby);
+  outline-offset: 1px;
+}
+
+.answer-cells:focus-within .answer-cell-selected {
+  background: var(--pm-shade);
+}
+
+@include media-breakpoint-down(sm) {
+  .game-page {
+    // Leave room to scroll the game controls above the floating help button.
+    padding-block-end: $spacer * 3;
+  }
+}
