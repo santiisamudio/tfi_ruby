@@ -1,2 +1,140 @@
-<h1>Home#index</h1>
-<p>Find me in app/views/home/index.html.erb</p>
+<% content_for :title, "Jugar | Rubípticos" %>
+
+<div class="player-module game-page mx-auto text-center">
+  <h1>Jugar</h1>
+
+  <% if current_player.nil? %>
+    <p class="lead-sentence mx-auto">Para buscar tu primer críptico, elegí un nombre.</p>
+    <%= link_to "Elegí un nombre para jugar", new_player_path, class: "btn btn-primary" %>
+  <% elsif current_player.blocked? %>
+    <p class="lead-sentence mx-auto">No podés jugar con un nombre bloqueado.</p>
+    <%= link_to "Ir a mi jugador", edit_player_path, class: "btn btn-primary" %>
+  <% else %>
+    <% content_for :head, tag.meta(name: "turbo-cache-control", content: "no-cache") %>
+    <div data-controller="game-assignment" data-action="turbo:before-cache@document->game-assignment#reset"
+         data-game-assignment-start-url-value="<%= start_game_path("__game__") %>"
+         data-game-assignment-hint-url-value="<%= hint_game_path("__game__") %>"
+         data-game-assignment-surrender-url-value="<%= surrender_game_path("__game__") %>"
+         <% if @open_game %>data-game-assignment-resume-url-value="<%= game_path(@open_game) %>"<% end %>>
+      <div data-game-assignment-target="selection" <%= tag.attributes(hidden: @open_game.present?) %>>
+        <p class="lead-sentence mx-auto">Elegí un nivel para buscar un críptico.</p>
+
+        <%= form_with url: games_path, method: :post, local: true, class: "mt-4",
+          data: { turbo: false, action: "submit->game-assignment#submit" } do %>
+          <%= label_tag :difficulty, "Dificultad", class: "form-label" %>
+          <div class="row g-2 justify-content-center">
+            <div class="col-12 col-sm-6">
+              <%= select_tag :difficulty,
+                options_for_select([["Fácil", "facil"], ["Medio", "medio"], ["Avanzado", "avanzado"]]),
+                include_blank: "Elegí una opción", required: true, class: "form-select h-100 py-2 lh-lg",
+                data: { "game-assignment-target": "difficulty" } %>
+            </div>
+            <div class="d-grid col-12 col-sm-auto">
+              <%= button_tag "Buscar críptico", type: "submit", class: "btn btn-primary py-2 lh-lg",
+                data: { "game-assignment-target": "submit" } %>
+            </div>
+          </div>
+        <% end %>
+
+        <%= form_with url: daily_games_path, method: :post, local: true, class: "mt-4 pt-3 border-top",
+          data: { turbo: false, action: "submit->game-assignment#submit" } do %>
+          <p class="quiet mx-auto mb-2" id="daily-bonus">Si lo resolvés, vale el doble.</p>
+          <%= button_tag "Críptico del día", type: "submit", class: "btn btn-outline-secondary py-2 lh-lg",
+            aria: { describedby: "daily-bonus" }, data: { "game-assignment-target": "dailyButton" } %>
+        <% end %>
+      </div>
+      <p class="lead-sentence mx-auto mt-3 mb-2" data-game-assignment-target="dailyLabel" hidden>
+        Críptico del día · <time data-game-assignment-target="dailyDate"></time> · Doble puntaje
+      </p>
+      <p class="quiet mx-auto mt-3 mb-2" data-game-assignment-target="dailyNotice" hidden>
+        Terminá tu partida actual para jugar al críptico del día.
+      </p>
+      <p class="game-feedback mx-auto mb-0" role="status" data-game-assignment-target="status"><%= "Buscando tu partida…" if @open_game %></p>
+      <div class="mt-3" data-game-assignment-target="pending" hidden>
+        <%= button_tag "Jugar", type: "button", class: "btn btn-primary py-2 lh-lg",
+          data: { "game-assignment-target": "start", action: "game-assignment#start" } %>
+      </div>
+      <section class="mt-4" tabindex="-1" aria-labelledby="cryptic-heading" data-game-assignment-target="play" hidden>
+        <h2 id="cryptic-heading" class="mt-0">Tu críptico</h2>
+        <p class="lead-sentence mx-auto">
+          <span class="game-clue" data-game-assignment-target="clue"></span>
+          <span data-game-assignment-target="enumeration"></span>
+        </p>
+        <p class="quiet mx-auto mb-0">
+          Tiempo: <span class="font-monospace" role="timer" data-game-assignment-target="clock"></span>
+        </p>
+
+        <%= form_with url: attempt_game_path("__game__"), method: :post, local: true, class: "mt-4",
+          data: { turbo: false, action: "submit->game-assignment#answer", "game-assignment-target": "answerForm" } do %>
+          <p class="quiet mx-auto" data-game-assignment-target="attempts"></p>
+          <%= label_tag :answer, "Tu respuesta", class: "form-label" %>
+          <div class="row g-2 justify-content-center">
+            <div class="col-12">
+              <div class="answer-cells" data-controller="answer-cells" data-game-assignment-target="answerCells">
+                <div class="answer-cells__slots" aria-hidden="true" data-answer-cells-target="slots"
+                     data-action="click->answer-cells#chooseSlot" hidden></div>
+                <%= text_field_tag :answer, nil, required: true, autocomplete: "off", spellcheck: false,
+                  class: "form-control answer-cells__input", aria: { describedby: "answer-length-feedback" },
+                  data: { "game-assignment-target": "answerInput", "answer-cells-target": "input",
+                    action: "input->answer-cells#render focus->answer-cells#render keyup->answer-cells#render select->answer-cells#render" } %>
+                <p id="answer-length-feedback" class="quiet game-feedback mx-auto mb-0"
+                   role="status" data-answer-cells-target="overflow" hidden></p>
+              </div>
+            </div>
+            <div class="d-grid col-12 col-sm-auto">
+              <%= button_tag "Responder", type: "submit", class: "btn btn-primary py-2 lh-lg",
+                data: { "game-assignment-target": "answerSubmit" } %>
+            </div>
+          </div>
+          <p class="game-feedback mx-auto mb-0" role="status" data-game-assignment-target="answerStatus"></p>
+        <% end %>
+
+        <section class="mt-4" aria-labelledby="hints-heading" data-game-assignment-target="hintPanel" hidden>
+          <h3 id="hints-heading" class="h5 mb-2">Pistas</h3>
+          <div data-game-assignment-target="hintRequest">
+            <p class="quiet mx-auto mb-2" id="hint-cost">Cada pista reduce el puntaje.</p>
+            <%= button_tag "Pedir pista", type: "button", class: "btn btn-outline-secondary py-2",
+              aria: { describedby: "hint-cost" },
+              data: { "game-assignment-target": "hintButton", action: "game-assignment#requestHint" } %>
+            <p class="quiet mx-auto mt-2 mb-0" data-game-assignment-target="hintCount"></p>
+          </div>
+          <ol class="col-sm-8 mx-auto mt-3 mb-0 text-start" data-game-assignment-target="hintList" hidden></ol>
+          <p class="game-feedback mx-auto mb-0" role="status" data-game-assignment-target="hintStatus"></p>
+        </section>
+
+        <div class="mt-4" data-game-assignment-target="surrenderControls">
+          <%= button_tag "Rendirse", type: "button", class: "btn btn-outline-danger py-2",
+            data: { "game-assignment-target": "surrenderButton", action: "game-assignment#openSurrender" } %>
+          <p class="game-feedback mx-auto mb-0" role="status" data-game-assignment-target="surrenderStatus"></p>
+          <dialog class="border rounded p-4 col-11 col-sm-8 col-lg-5" aria-labelledby="surrender-heading"
+                  aria-describedby="surrender-warning" data-game-assignment-target="surrenderDialog">
+            <h3 id="surrender-heading" class="h4 mt-0 mb-2">¿Querés rendirte?</h3>
+            <p id="surrender-warning" class="mx-auto">La partida va a terminar con 0 puntos y vas a poder ver la solución.</p>
+            <div class="d-flex flex-wrap gap-2 justify-content-center">
+              <%= button_tag "Seguir jugando", type: "button", class: "btn btn-outline-secondary", autofocus: true,
+                data: { action: "game-assignment#closeSurrender" } %>
+              <%= button_tag "Confirmar rendición", type: "button", class: "btn btn-outline-danger",
+                data: { action: "game-assignment#surrender" } %>
+            </div>
+          </dialog>
+        </div>
+
+        <section class="mt-4" tabindex="-1" aria-labelledby="result-heading" data-game-assignment-target="result"
+                 data-controller="game-share" data-game-share-url-value="<%= share_game_path("__game__") %>" hidden>
+          <h3 id="result-heading" data-game-assignment-target="resultTitle"></h3>
+          <p class="mx-auto">Puntos: <strong data-game-assignment-target="points"></strong></p>
+          <p class="mx-auto">Respuesta: <strong data-game-assignment-target="answer"></strong></p>
+          <p class="mx-auto" data-game-assignment-target="explanation"></p>
+
+          <div class="mt-3">
+            <a class="btn btn-outline-secondary py-2" target="_blank" rel="noopener noreferrer"
+               data-game-share-target="link" aria-describedby="share-status" hidden>Compartir en WhatsApp</a>
+            <%= button_tag "Reintentar", type: "button", class: "btn btn-outline-secondary py-2", hidden: true,
+              data: { "game-share-target": "retry", action: "game-share#prepare" } %>
+            <p id="share-status" class="game-feedback quiet mx-auto mb-0" role="status" data-game-share-target="status"></p>
+          </div>
+        </section>
+      </section>
+    </div>
+  <% end %>
+</div>

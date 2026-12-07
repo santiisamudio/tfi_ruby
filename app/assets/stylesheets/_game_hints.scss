@@ -1,0 +1,21 @@
+.game-clue mark {
+  padding: 0 0.12em;
+  background: transparent;
+  color: inherit;
+  box-decoration-break: clone;
+}
+
+.game-clue .mark-material {
+  background: var(--pm-material);
+}
+
+.game-clue .mark-definition {
+  background: var(--pm-marker);
+}
+
+.game-clue .mark-indicator {
+  text-decoration: underline;
+  text-decoration-color: var(--pm-ruby);
+  text-decoration-thickness: 0.14em;
+  text-underline-offset: 0.2em;
+}
