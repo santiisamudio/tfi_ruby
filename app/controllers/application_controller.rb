@@ -14,5 +14,3 @@ class ApplicationController < ActionController::Base
     redirect_to root_path, alert: "No tenés permisos para acceder." unless Current.user&.role.in?(User::ROLES)
   end
 end
-
-
