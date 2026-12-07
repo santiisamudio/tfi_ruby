@@ -111,11 +111,20 @@
           </dialog>
         </div>
 
-        <section class="mt-4" tabindex="-1" aria-labelledby="result-heading" data-game-assignment-target="result" hidden>
+        <section class="mt-4" tabindex="-1" aria-labelledby="result-heading" data-game-assignment-target="result"
+                 data-controller="game-share" data-game-share-url-value="<%= share_game_path("__game__") %>" hidden>
           <h3 id="result-heading" data-game-assignment-target="resultTitle"></h3>
           <p>Puntos: <strong data-game-assignment-target="points"></strong></p>
           <p>Respuesta: <strong data-game-assignment-target="answer"></strong></p>
           <p data-game-assignment-target="explanation"></p>
+
+          <div class="mt-3">
+            <a class="btn btn-outline-secondary py-2" target="_blank" rel="noopener noreferrer"
+               data-game-share-target="link" aria-describedby="share-status" hidden>Compartir en WhatsApp</a>
+            <%= button_tag "Reintentar", type: "button", class: "btn btn-outline-secondary py-2", hidden: true,
+              data: { "game-share-target": "retry", action: "game-share#prepare" } %>
+            <p id="share-status" class="quiet mt-2 mb-0" role="status" data-game-share-target="status"></p>
+          </div>
         </section>
       </section>
     </div>

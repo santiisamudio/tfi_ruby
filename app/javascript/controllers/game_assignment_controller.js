@@ -58,6 +58,7 @@ export default class extends Controller {
     this.surrenderControlsTarget.hidden = false
     this.surrenderStatusTarget.textContent = ""
     this.resultTarget.hidden = true
+    delete this.resultTarget.dataset.gameShareGameIdValue
     this.selectionTarget.hidden = false
     this.pendingTarget.hidden = true
     this.playTarget.hidden = true
@@ -369,6 +370,7 @@ export default class extends Controller {
     this.pointsTarget.textContent = result.points
     this.answerTarget.textContent = result.answer
     this.explanationTarget.textContent = result.explanation
+    this.resultTarget.dataset.gameShareGameIdValue = result.id
     this.resultTarget.hidden = false
     this.resultTarget.focus()
   }

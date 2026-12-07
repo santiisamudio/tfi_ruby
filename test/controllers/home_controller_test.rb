@@ -80,6 +80,10 @@ class HomeControllerTest < ActionDispatch::IntegrationTest
       assert_select "[data-game-assignment-target=result][hidden]" do
         assert_select "[data-game-assignment-target=answer]", text: ""
         assert_select "[data-game-assignment-target=explanation]", text: ""
+        assert_select "[data-controller=game-share][data-game-share-url-value=?]", share_game_path("__game__") do
+          assert_select "a[hidden]:not([href])[target='_blank'][rel='noopener noreferrer']", text: "Compartir en WhatsApp"
+          assert_select "button[type=button][hidden]", text: "Reintentar"
+        end
       end
     end
   end
