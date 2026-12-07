@@ -1,0 +1,35 @@
+<h1>Puntajes y multiplicadores</h1>
+
+<p>Configurá los puntos base y el multiplicador de cada tipo de críptico.</p>
+
+<%= form_with url: admin_score_types_path, method: :patch do %>
+  <table>
+    <thead>
+      <tr>
+        <th>Tipo</th>
+        <th>Puntos base</th>
+        <th>Multiplicador</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @score_types.each do |score_type| %>
+        <tr>
+          <td>
+            <%= score_type.name.humanize %>
+            <%= hidden_field_tag "score_types[#{score_type.id}][name]", score_type.name %>
+          </td>
+          <td>
+            <%= number_field_tag "score_types[#{score_type.id}][points]",
+              score_type.points, min: 10, max: 1000, required: true %>
+          </td>
+          <td>
+            <%= number_field_tag "score_types[#{score_type.id}][multiplier]",
+              score_type.multiplier, min: 0.01, max: 5, step: 0.01, required: true %>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+
+  <%= submit_tag "Guardar cambios" %>
+<% end %>
