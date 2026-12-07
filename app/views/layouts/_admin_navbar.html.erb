@@ -1,0 +1,22 @@
+<nav class="navbar navbar-expand-lg admin-navbar" data-bs-theme="dark">
+  <div class="container">
+    <%= link_to "Rubípticos · Administración", admin_root_path, class: "navbar-brand fw-bold" %>
+
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#admin-nav" aria-controls="admin-nav" aria-expanded="false" aria-label="Abrir el menú">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="admin-nav">
+      <ul class="navbar-nav me-auto">
+        <li class="nav-item">
+          <%= link_to "Panel", admin_root_path, class: ["nav-link", ("active" if controller_name == "dashboard")] %>
+        </li>
+      </ul>
+
+      <div class="d-flex align-items-center gap-3">
+        <span class="navbar-text"><%= Current.user.email_address %></span>
+        <%= button_to "Salir", session_path, method: :delete, class: "btn btn-outline-light btn-sm" %>
+      </div>
+    </div>
+  </div>
+</nav>

@@ -3,6 +3,8 @@ require "minitest/mock"
 
 class CatalogSeedsTest < ActiveSupport::TestCase
   test "loads the catalog as seeds and repeated execution does not duplicate cryptics" do
+    configured_url = "https://example.com/configured-catalog.json"
+    AppSetting.first!.update!(source_url: configured_url)
     mate = cryptics(:mate)
     entry = { "id" => "cr-seed" }.merge(
       Catalog::Synchronize::FIELD_MAPPING.to_h { |source, target| [ source, mate.public_send(target) ] }
@@ -11,7 +13,11 @@ class CatalogSeedsTest < ActiveSupport::TestCase
       "version" => "seed-v1", "generado" => "2026-11-26", "fuente" => "Prueba",
       "cripticos" => [ entry ]
     }
-    Catalog::Download.stub(:call, catalog) do
+    download = ->(source_url:) {
+      assert_equal configured_url, source_url
+      catalog
+    }
+    Catalog::Download.stub(:call, download) do
       output, errors = capture_io do
         assert_difference "Cryptic.count", 1 do
           load Rails.root.join("db", "seeds.rb")
@@ -31,6 +37,36 @@ class CatalogSeedsTest < ActiveSupport::TestCase
       assert_includes output, "Sin cambios"
       assert_empty errors
       assert_equal "unchanged", CatalogSync.order(:id).last.status
+      assert_equal configured_url, AppSetting.first!.source_url
+    end
+  end
+
+  test "initializes the source URL before synchronization when settings are missing or blank" do
+    mate = cryptics(:mate)
+    entry = { "id" => mate.source_id }.merge(
+      Catalog::Synchronize::FIELD_MAPPING.to_h { |source, target| [ source, mate.public_send(target) ] }
+    )
+    catalog = {
+      "version" => "seed-v1", "generado" => "2026-11-26", "fuente" => "Prueba",
+      "cripticos" => [ entry ]
+    }
+    initial_url = "https://ecorrons.github.io/cryptics-api/v1/cryptics.json"
+    download = ->(source_url:) {
+      assert_equal initial_url, source_url
+      assert_equal initial_url, AppSetting.first!.source_url
+      catalog
+    }
+
+    [ :missing ].each do |source_url|
+      AppSetting.delete_all
+      AppSetting.create!(source_url: source_url) unless source_url == :missing
+
+      Catalog::Download.stub(:call, download) do
+        capture_io { load Rails.root.join("db", "seeds.rb") }
+      end
+
+      assert_equal 1, AppSetting.count
+      assert_equal initial_url, AppSetting.first!.source_url
     end
   end
 

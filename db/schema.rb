@@ -10,9 +10,9 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_30_174314) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_07_190958) do
   create_table "app_settings", force: :cascade do |t|
-    t.string "source_url"
+    t.string "source_url", default: "https://ecorrons.github.io/cryptics-api/v1/cryptics.json", null: false
     t.text "welcome_text"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
@@ -82,6 +82,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_174314) do
     t.index ["id", "cryptic_id"], name: "index_daily_challenges_on_id_and_cryptic_id", unique: true
   end
 
+  create_table "difficulty_settings", force: :cascade do |t|
+    t.string "name", null: false
+    t.decimal "multiplier", precision: 8, scale: 2, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["name"], name: "index_difficulty_settings_on_name", unique: true
+    t.check_constraint "multiplier > 0 AND multiplier <= 5", name: "difficulty_settings_multiplier_range"
+    t.check_constraint "name IN ('facil', 'medio', 'avanzado')", name: "difficulty_settings_name_allowed"
+  end
+
   create_table "games", force: :cascade do |t|
     t.integer "player_id", null: false
     t.integer "cryptic_id", null: false
@@ -130,11 +140,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_174314) do
 
   create_table "score_types", force: :cascade do |t|
     t.string "name", null: false
-    t.integer "points", default: 0, null: false
-    t.decimal "multiplier", precision: 8, scale: 2, default: "1.0", null: false
+    t.integer "points", default: 100, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["name"], name: "index_score_types_on_name", unique: true
+    t.check_constraint "name IN ('anagrama', 'oculta', 'charada', 'contenedor', 'inversion', 'supresion', 'homofono', 'doble_definicion', 'iniciales', 'finales', 'sustitucion', 'simbolos', 'combinada')", name: "score_types_name_allowed"
+    t.check_constraint "points BETWEEN 10 AND 1000", name: "score_types_points_range"
   end
 
   create_table "sessions", force: :cascade do |t|
@@ -154,6 +165,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_174314) do
     t.string "role", default: "editor", null: false
     t.boolean "active", default: true, null: false
     t.index ["email_address"], name: "index_users_on_email_address", unique: true
+    t.check_constraint "role IN ('admin', 'editor')", name: "users_role_allowed"
   end
 
   add_foreign_key "catalog_syncs", "users"

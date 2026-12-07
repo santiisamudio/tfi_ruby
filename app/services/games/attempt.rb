@@ -1,8 +1,5 @@
 class Games::Attempt
-  TEMPORARY_TYPE_POINTS = 100
-  TEMPORARY_MULTIPLIERS = { "facil" => 1, "medio" => 1.25, "avanzado" => 1.50 }.freeze
-
-  def self.call(player:, game_id:, answer:, type_points: TEMPORARY_TYPE_POINTS, difficulty_multiplier: nil)
+  def self.call(player:, game_id:, answer:)
     Games::DailyExpiration.call(player: player)
 
     player.with_lock do
@@ -23,12 +20,11 @@ class Games::Attempt
       if normalized_answer == AnswerNormalizer.call(game.cryptic.answer)
         finished_at = Time.current
         streak = StreakUpdater.call(player: player, today: finished_at.to_date)
-        score_type = ScoreType.find_by(name: game.cryptic.puzzle_type)
-        type_points = score_type&.points || type_points
-        multiplier = difficulty_multiplier.nil? ? (score_type&.multiplier || TEMPORARY_MULTIPLIERS.fetch(game.cryptic.difficulty)) : difficulty_multiplier
+        score_type = ScoreType.find_by!(name: game.cryptic.puzzle_type)
+        difficulty_setting = DifficultySetting.find_by!(name: game.cryptic.difficulty)
         points = ScoreCalculator.call(
-          type_points: type_points,
-          difficulty_multiplier: multiplier,
+          type_points: score_type.points,
+          difficulty_multiplier: difficulty_setting.multiplier,
           difficulty: game.cryptic.difficulty,
           duration_seconds: finished_at - game.started_at,
           hints_count: game.hints_count,

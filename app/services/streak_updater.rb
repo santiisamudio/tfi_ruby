@@ -26,7 +26,7 @@ class StreakUpdater
       @player.current_streak = 1
     end
 
-    @player.best_streak = [@player.best_streak, @player.current_streak].max
+    @player.best_streak = [ @player.best_streak, @player.current_streak ].max
     @player.last_streak_on = @today
   end
 

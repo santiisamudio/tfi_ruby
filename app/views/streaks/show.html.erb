@@ -13,8 +13,6 @@
     <% end %>
   </p>
 
-  <%= render "streaks/tiles", player: @player %>
-
   <% unless @player.streak_counted_today? %>
     <p><%= link_to "Jugar", root_path, class: "btn btn-primary" %></p>
   <% end %>

@@ -6,7 +6,6 @@
 
   <div class="admin-actions mb-4">
     <%= link_to "＋ Crear usuario", new_admin_user_path, class: "admin-btn" %>
-    <%= link_to "← Volver al panel", admin_root_path, class: "admin-btn-outline" %>
   </div>
 
   <% if @users.empty? %>
@@ -35,7 +34,11 @@
               <td>
                 <div class="admin-actions">
                   <%= link_to "Editar", edit_admin_user_path(user), class: "admin-btn-outline" %>
-                  <% if user.active? %>
+                  <% if user == Current.user %>
+                    <span class="admin-disabled" title="No podés desactivar tu propia cuenta">
+                      <button type="button" class="admin-btn" disabled>Desactivar</button>
+                    </span>
+                  <% elsif user.active? %>
                     <%= button_to "Desactivar", deactivate_admin_user_path(user), method: :patch,
                         class: "admin-btn",
                         data: { turbo_confirm: "¿Desactivar este usuario?" } %>

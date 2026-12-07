@@ -7,12 +7,10 @@ class ApplicationController < ActionController::Base
   private
 
   def require_admin
-    redirect_to root_path, alert: "No tenés permisos para acceder." unless Current.user&.admin?
+    redirect_to admin_root_path, alert: "No tenés permisos para acceder." unless Current.user&.admin?
   end
 
   def require_admin_or_editor
     redirect_to root_path, alert: "No tenés permisos para acceder." unless Current.user&.role.in?(User::ROLES)
   end
 end
-
-

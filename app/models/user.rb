@@ -7,8 +7,9 @@ class User < ApplicationRecord
 
   ROLES = %w[admin editor].freeze
 
-  validates :email_address, presence: true, uniqueness: true
+  validates :email_address, presence: true, uniqueness: true, format: { with: URI::MailTo::EMAIL_REGEXP }
   validates :role, inclusion: { in: ROLES }
+  validate :keeps_an_active_admin, on: :update
 
   def admin?
     role == "admin"
@@ -17,4 +18,15 @@ class User < ApplicationRecord
   def editor?
     role == "editor"
   end
+
+  private
+    def keeps_an_active_admin
+      was_active_admin = role_was == "admin" && active_was
+      if was_active_admin && !(admin? && active?)
+        other_admins = User.where(role: "admin", active: true).where.not(id: id)
+        unless other_admins.exists?
+          errors.add(:base, :last_admin)
+        end
+      end
+    end
 end

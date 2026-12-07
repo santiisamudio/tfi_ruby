@@ -7,6 +7,17 @@
   <div class="admin-card">
     <h3>Configuración general</h3>
     <%= form_with model: @setting, url: admin_settings_path, method: :patch do |form| %>
+      <% if @setting.errors.any? %>
+        <div class="admin-error">
+          <strong>Se encontraron errores:</strong>
+          <ul>
+            <% @setting.errors.full_messages.each do |message| %>
+              <li><%= message %></li>
+            <% end %>
+          </ul>
+        </div>
+      <% end %>
+
       <%= form.label :source_url, "URL de origen del catálogo" %>
       <%= form.url_field :source_url %>
 

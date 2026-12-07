@@ -3,12 +3,12 @@ Rails.application.routes.draw do
   namespace :admin do
     root "dashboard#index"
     resource :settings, only: %i[edit update]
-    resources :score_types, only: [:index] do
+    resources :score_types, only: [ :index ] do
       patch :update, on: :collection
     end
 
     resources :catalog_syncs, only: %i[index show create]
-    resources :cryptics, only: [:index] do
+    resources :cryptics, only: [ :index ] do
       patch :activate, on: :member
       patch :deactivate, on: :member
     end
@@ -26,7 +26,6 @@ Rails.application.routes.draw do
   end
 
   resource :session
-  resources :passwords, param: :token
 
   resource :player, only: %i[new create edit update destroy]
   resource :streak, only: :show

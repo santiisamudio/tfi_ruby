@@ -212,50 +212,13 @@
   border-color: var(--pm-graphite);
 }
 
-.player-module .tile__number {
-  position: absolute;
-  top: 3px;
-  left: 4px;
-  font-family: var(--pm-font-text);
-  font-size: calc(var(--pm-cell) * 0.24);
-  font-weight: 400;
-}
-
-.player-module .tile-row__enumeration,
-.player-module .tile-row__more {
+.player-module .tile-row__enumeration {
+  margin-left: 0.75rem;
   color: var(--pm-graphite);
   font-family: var(--pm-font-display);
   font-size: 1.25rem;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
-}
-
-.player-module .tile-row__enumeration {
-  margin-left: 0.75rem;
-}
-
-.player-module .tile-row__more {
-  margin-right: 0.75rem;
-}
-
-.player-module .tile-row--days {
-  --pm-cell: clamp(2.75rem, 12vw, 3.25rem);
-  margin: 1.75rem 0;
-}
-
-.player-module .tile-row--days .tile {
-  padding-top: calc(var(--pm-cell) * 0.18);
-  font-size: calc(var(--pm-cell) * 0.42);
-}
-
-.player-module .tile--today {
-  color: var(--pm-ruby);
-}
-
-.player-module .tile--pending {
-  z-index: 1;
-  border-style: dashed;
-  border-color: var(--pm-ruby);
 }
 
 

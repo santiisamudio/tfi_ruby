@@ -26,13 +26,15 @@ module Admin
 
     def update
       attributes = user_params
-    
+
       if attributes[:password].blank?
         attributes.delete(:password)
         attributes.delete(:password_confirmation)
       end
-    
-      if @user.update(attributes)
+
+      if @user == Current.user && attributes[:role].present? && attributes[:role] != @user.role
+        redirect_to admin_users_path, alert: "No podés cambiar tu propio rol."
+      elsif @user.update(attributes)
         redirect_to admin_users_path, notice: "Usuario actualizado correctamente."
       else
         render :edit, status: :unprocessable_entity
@@ -45,9 +47,14 @@ module Admin
     end
 
     def deactivate
-      @user.update!(active: false)
-      @user.sessions.destroy_all
-      redirect_to admin_users_path, notice: "Usuario desactivado."
+      if @user == Current.user
+        redirect_to admin_users_path, alert: "No podés desactivar tu propia cuenta."
+      elsif @user.update(active: false)
+        @user.sessions.destroy_all
+        redirect_to admin_users_path, notice: "Usuario desactivado."
+      else
+        redirect_to admin_users_path, alert: @user.errors.full_messages.to_sentence
+      end
     end
 
     private
