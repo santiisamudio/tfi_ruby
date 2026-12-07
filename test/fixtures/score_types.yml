@@ -3,9 +3,7 @@
 contenedor:
   name: contenedor
   points: 100
-  multiplier: 2
 
 oculta:
   name: oculta
   points: 100
-  multiplier: 1

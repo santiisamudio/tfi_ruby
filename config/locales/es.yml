@@ -23,6 +23,24 @@ es:
       invalid_source_ids: El catálogo contiene entradas sin un ID válido; no se modificaron crípticos.
       duplicate_source_id: El ID aparece más de una vez en el catálogo; se rechazaron todas sus entradas.
       invalid_field: "El campo %{field} tiene un formato incorrecto."
+  difficulties:
+    facil: Fácil
+    medio: Medio
+    avanzado: Avanzado
+  puzzle_types:
+    anagrama: Anagrama
+    oculta: Oculta
+    charada: Charada
+    contenedor: Contenedor
+    inversion: Inversión
+    supresion: Supresión
+    homofono: Homófono
+    doble_definicion: Doble definición
+    iniciales: Iniciales
+    finales: Finales
+    sustitucion: Sustitución
+    simbolos: Símbolos
+    combinada: Combinada
   scores:
     errors:
       type_points: Los puntos del tipo deben ser un entero entre 10 y 1000.
@@ -144,12 +162,18 @@ es:
       score_type:
         name: Tipo
         points: Puntos base
+      difficulty_setting:
+        name: Dificultad
         multiplier: Multiplicador
       app_setting:
         source_url: URL de origen del catálogo
         welcome_text: Texto de bienvenida
     errors:
       models:
+        user:
+          attributes:
+            base:
+              last_admin: Tiene que quedar al menos un administrador activo.
         catalog_sync:
           attributes:
             user:

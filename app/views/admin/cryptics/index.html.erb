@@ -11,13 +11,13 @@
         <div>
           <%= form.label :difficulty, "Dificultad" %>
           <%= form.select :difficulty,
-            options_for_select([["Todas", ""]] + Cryptic::DIFFICULTIES.map { |v| [v.humanize, v] }, params[:difficulty]) %>
+            options_for_select([["Todas", ""]] + Cryptic::DIFFICULTIES.map { |difficulty| [t("difficulties.#{difficulty}"), difficulty] }, params[:difficulty]) %>
         </div>
 
         <div>
           <%= form.label :puzzle_type, "Tipo" %>
           <%= form.select :puzzle_type,
-            options_for_select([["Todos", ""]] + Cryptic::PUZZLE_TYPES.map { |v| [v.humanize, v] }, params[:puzzle_type]) %>
+            options_for_select([["Todos", ""]] + Cryptic::PUZZLE_TYPES.map { |puzzle_type| [t("puzzle_types.#{puzzle_type}"), puzzle_type] }, params[:puzzle_type]) %>
         </div>
 
         <div>
@@ -39,7 +39,7 @@
     <% end %>
   </div>
 
-  <h2>Resultados: <%= @cryptics.size %></h2>
+  <h2>Resultados: <%= @cryptics.total_count %></h2>
 
   <% if @cryptics.empty? %>
     <div class="admin-empty">No se encontraron crípticos con esos filtros.</div>
@@ -68,8 +68,8 @@
             <tr>
               <td><%= cryptic.clue %></td>
               <td><%= cryptic.answer %></td>
-              <td><%= cryptic.difficulty %></td>
-              <td><%= cryptic.puzzle_type %></td>
+              <td><%= t("difficulties.#{cryptic.difficulty}") %></td>
+              <td><%= t("puzzle_types.#{cryptic.puzzle_type}") %></td>
               <td><%= cryptic.author.presence || "Sin especificar" %></td>
               <td><%= played %></td>
               <td><%= won %></td>
@@ -95,6 +95,8 @@
         </tbody>
       </table>
     </div>
+
+    <%= paginate @cryptics, window: 2 %>
   <% end %>
 
   <%= link_to "← Volver al panel", admin_root_path, class: "admin-btn-outline" %>

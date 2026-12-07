@@ -21,7 +21,12 @@
       <%= form.email_field :email_address, required: true %>
 
       <%= form.label :role, "Rol" %>
-      <%= form.select :role, [["Administrador", "admin"], ["Editor de puntajes", "editor"]] %>
+      <% if @user == Current.user %>
+        <%= form.select :role, [["Administrador", "admin"], ["Editor de puntajes", "editor"]], {}, disabled: true, title: "No podés cambiar tu propio rol" %>
+        <p class="text-secondary small">No podés cambiar tu propio rol.</p>
+      <% else %>
+        <%= form.select :role, [["Administrador", "admin"], ["Editor de puntajes", "editor"]] %>
+      <% end %>
 
       <%= form.label :password, "Nueva contraseña (opcional)" %>
       <%= form.password_field :password %>

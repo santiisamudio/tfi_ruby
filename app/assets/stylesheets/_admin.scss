@@ -242,7 +242,7 @@ $admin-light: #fff1f3;
     min-width: 0;
   }
 
-  .admin-filter input,
+  .admin-filter input:not([type="submit"]):not([type="hidden"]),
   .admin-filter select {
     margin-bottom: 0;
   }
@@ -283,6 +283,20 @@ $admin-light: #fff1f3;
   .admin-btn-outline:disabled {
     opacity: .45;
     pointer-events: none;
+  }
+
+  select:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+  }
+
+  .pagination {
+    --bs-pagination-color: #{$admin-red};
+    --bs-pagination-hover-color: #{$admin-dark};
+    --bs-pagination-focus-color: #{$admin-dark};
+    --bs-pagination-focus-box-shadow: 0 0 0 .25rem rgba(165, 29, 53, .25);
+    --bs-pagination-active-bg: #{$admin-red};
+    --bs-pagination-active-border-color: #{$admin-red};
   }
 }
 

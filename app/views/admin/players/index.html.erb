@@ -14,8 +14,33 @@
           form: { data: { turbo_confirm: "¿Seguro que querés reiniciar la tabla? Se conservarán los historiales y las rachas personales." } } %>
   </div>
 
+  <div class="admin-card">
+    <h3>Buscar jugadores</h3>
+    <%= form_with url: admin_players_path, method: :get do |form| %>
+      <div class="admin-filter">
+        <div>
+          <%= form.label :name, "Nombre" %>
+          <%= form.text_field :name, value: params[:name] %>
+        </div>
+
+        <div>
+          <%= form.label :status, "Estado" %>
+          <%= form.select :status,
+            options_for_select([["Todos", ""], ["Activos", "active"], ["Bloqueados", "blocked"]], params[:status]) %>
+        </div>
+      </div>
+
+      <div class="admin-actions mt-3">
+        <%= form.submit "Buscar" %>
+        <%= link_to "Limpiar búsqueda", admin_players_path, class: "admin-btn-outline" %>
+      </div>
+    <% end %>
+  </div>
+
+  <h2>Resultados: <%= @players.total_count %></h2>
+
   <% if @players.empty? %>
-    <div class="admin-empty">Todavía no hay jugadores registrados.</div>
+    <div class="admin-empty">No se encontraron jugadores.</div>
   <% else %>
     <div class="table-responsive">
       <table>
@@ -33,8 +58,8 @@
           <% @players.each do |player| %>
             <tr>
               <td><strong><%= player.name %></strong></td>
-              <td><%= player.score %></td>
-              <td><%= player.leaderboard_current_streak %></td>
+              <td><%= player.all_time_score.points %></td>
+              <td><%= player.leaderboard_active_streak %></td>
               <td><%= player.leaderboard_best_streak %></td>
               <td>
                 <span class="admin-status <%= 'inactive' if player.blocked? %>">
@@ -44,9 +69,11 @@
               <td>
                 <% if Current.user.admin? %>
                   <% if player.blocked? %>
-                    <%= button_to "Desbloquear", unblock_admin_player_path(player), method: :patch, class: "admin-btn-outline" %>
+                    <%= button_to "Desbloquear", unblock_admin_player_path(player), method: :patch, class: "admin-btn-outline",
+                          form: { data: { turbo_confirm: "¿Desbloquear a #{player.name}? Va a poder volver a jugar y a aparecer en la tabla de posiciones." } } %>
                   <% else %>
-                    <%= button_to "Bloquear", block_admin_player_path(player), method: :patch, class: "admin-btn" %>
+                    <%= button_to "Bloquear", block_admin_player_path(player), method: :patch, class: "admin-btn",
+                          form: { data: { turbo_confirm: "¿Bloquear a #{player.name}? No va a poder jugar y deja de aparecer en la tabla de posiciones." } } %>
                   <% end %>
                 <% end %>
               </td>
@@ -55,6 +82,8 @@
         </tbody>
       </table>
     </div>
+
+    <%= paginate @players, window: 2 %>
   <% end %>
 
   <div class="admin-back">

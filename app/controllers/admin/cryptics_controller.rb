@@ -15,9 +15,9 @@ module Admin
       end
 
       @cryptics = @cryptics.where("author LIKE ?", "%#{ActiveRecord::Base.sanitize_sql_like(params[:origin])}%") if params[:origin].present?
-      @cryptics = @cryptics.order(:difficulty, :source_id)
+      @cryptics = @cryptics.order(:difficulty, :source_id).page(params[:page]).per(PER_PAGE)
 
-      @stats = Game.group(:cryptic_id).count
+      @stats = Game.where.not(started_at: nil).group(:cryptic_id).count
       @won_stats = Game.where(status: "won").group(:cryptic_id).count
       @average_times = Game.where(status: "won")
         .where.not(started_at: nil, finished_at: nil)
@@ -30,12 +30,12 @@ module Admin
 
     def activate
       @cryptic.update!(active: true)
-      redirect_to admin_cryptics_path, notice: "Críptico activado."
+      redirect_back_or_to admin_cryptics_path, notice: "Críptico activado."
     end
 
     def deactivate
       @cryptic.update!(active: false)
-      redirect_to admin_cryptics_path, notice: "Críptico desactivado."
+      redirect_back_or_to admin_cryptics_path, notice: "Críptico desactivado."
     end
 
     private
