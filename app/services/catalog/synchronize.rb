@@ -13,7 +13,6 @@ class Catalog::Synchronize
     "autor" => :author
   }.freeze
   LIST_FIELDS = %w[definiciones indicadores material].freeze
-  OPTIONAL_FIELDS = %w[ayuda explicacion autor].freeze
 
   def self.call(source_url: Catalog::Download::DEFAULT_SOURCE_URL, user: nil)
     new(source_url: source_url, user: user).call
@@ -99,8 +98,6 @@ class Catalog::Synchronize
     def valid_field_format?(field, value)
       if LIST_FIELDS.include?(field)
         value.is_a?(Array)
-      elsif OPTIONAL_FIELDS.include?(field)
-        value.nil? || value.is_a?(String)
       else
         value.is_a?(String)
       end

@@ -1,4 +1,5 @@
 camisa:
+  author: Cátedra
   source_id: cr-013
   clue: Mi metido en el hogar da una prenda
   enumeration: "(6)"
@@ -13,6 +14,7 @@ camisa:
   active: true
 
 mate:
+  author: Cátedra
   source_id: cr-001
   clue: La cama tejida esconde la infusión argentina
   enumeration: "(4)"
