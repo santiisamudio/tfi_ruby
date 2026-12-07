@@ -1,77 +1,101 @@
-<h1>Gestión de crípticos</h1>
-
-<%= form_with url: admin_cryptics_path, method: :get, local: true do |form| %>
-  <div>
-    <%= form.label :difficulty, "Dificultad" %>
-    <%= form.select :difficulty,
-      options_for_select([["Todas", ""]] + Cryptic::DIFFICULTIES.map { |v| [v.humanize, v] }, params[:difficulty]) %>
+<div class="admin-page">
+  <div class="admin-header">
+    <h1>Gestión de crípticos</h1>
+    <p>Consultá los desafíos, analizá sus estadísticas y administrá su disponibilidad.</p>
   </div>
 
-  <div>
-    <%= form.label :puzzle_type, "Tipo" %>
-    <%= form.select :puzzle_type,
-      options_for_select([["Todos", ""]] + Cryptic::PUZZLE_TYPES.map { |v| [v.humanize, v] }, params[:puzzle_type]) %>
-  </div>
+  <div class="admin-card">
+    <h3>Filtros de búsqueda</h3>
+    <%= form_with url: admin_cryptics_path, method: :get, local: true do |form| %>
+      <div class="admin-filter">
+        <div>
+          <%= form.label :difficulty, "Dificultad" %>
+          <%= form.select :difficulty,
+            options_for_select([["Todas", ""]] + Cryptic::DIFFICULTIES.map { |v| [v.humanize, v] }, params[:difficulty]) %>
+        </div>
 
-  <div>
-    <%= form.label :status, "Estado" %>
-    <%= form.select :status,
-      options_for_select([["Todos", ""], ["Activos", "active"], ["Inactivos", "inactive"]], params[:status]) %>
-  </div>
+        <div>
+          <%= form.label :puzzle_type, "Tipo" %>
+          <%= form.select :puzzle_type,
+            options_for_select([["Todos", ""]] + Cryptic::PUZZLE_TYPES.map { |v| [v.humanize, v] }, params[:puzzle_type]) %>
+        </div>
 
-  <div>
-    <%= form.label :origin, "Origen / autor" %>
-    <%= form.text_field :origin, value: params[:origin] %>
-  </div>
+        <div>
+          <%= form.label :status, "Estado" %>
+          <%= form.select :status,
+            options_for_select([["Todos", ""], ["Activos", "active"], ["Inactivos", "inactive"]], params[:status]) %>
+        </div>
 
-  <%= form.submit "Filtrar" %>
-  <%= link_to "Limpiar filtros", admin_cryptics_path %>
-<% end %>
+        <div>
+          <%= form.label :origin, "Origen / autor" %>
+          <%= form.text_field :origin, value: params[:origin] %>
+        </div>
+      </div>
 
-<p>Resultados: <%= @cryptics.size %></p>
-
-<table>
-  <thead>
-    <tr>
-      <th>Enunciado</th>
-      <th>Respuesta</th>
-      <th>Dificultad</th>
-      <th>Tipo</th>
-      <th>Origen</th>
-      <th>Partidas</th>
-      <th>Resueltos</th>
-      <th>% resueltos</th>
-      <th>Tiempo promedio</th>
-      <th>Estado</th>
-      <th>Acción</th>
-    </tr>
-  </thead>
-  <tbody>
-    <% @cryptics.each do |cryptic| %>
-      <% played = @stats.fetch(cryptic.id, 0) %>
-      <% won = @won_stats.fetch(cryptic.id, 0) %>
-      <tr>
-        <td><%= cryptic.clue %></td>
-        <td><%= cryptic.answer %></td>
-        <td><%= cryptic.difficulty %></td>
-        <td><%= cryptic.puzzle_type %></td>
-        <td><%= cryptic.author.presence || "Sin especificar" %></td>
-        <td><%= played %></td>
-        <td><%= won %></td>
-        <td><%= played.positive? ? number_to_percentage(won * 100.0 / played, precision: 1) : "—" %></td>
-        <td>
-          <% average = @average_times[cryptic.id] %>
-          <%= average ? "#{average.to_f.round(1)} s" : "—" %>
-        </td>
-        <td><%= cryptic.active? ? "Activo" : "Inactivo" %></td>
-        <td>
-          <% if cryptic.active? %>
-            <%= button_to "Desactivar", deactivate_admin_cryptic_path(cryptic), method: :patch %>
-          <% else %>
-            <%= button_to "Activar", activate_admin_cryptic_path(cryptic), method: :patch %>
-          <% end %>
-        </td>
-      </tr>
+      <div class="admin-actions mt-3">
+        <%= form.submit "Aplicar filtros" %>
+        <%= link_to "Limpiar filtros", admin_cryptics_path, class: "admin-btn-outline" %>
+      </div>
     <% end %>
-  </tbody>
-</table>
+  </div>
+
+  <h2>Resultados: <%= @cryptics.size %></h2>
+
+  <% if @cryptics.empty? %>
+    <div class="admin-empty">No se encontraron crípticos con esos filtros.</div>
+  <% else %>
+    <div class="table-responsive">
+      <table>
+        <thead>
+          <tr>
+            <th>Enunciado</th>
+            <th>Respuesta</th>
+            <th>Dificultad</th>
+            <th>Tipo</th>
+            <th>Origen</th>
+            <th>Partidas</th>
+            <th>Resueltos</th>
+            <th>% resueltos</th>
+            <th>Tiempo promedio</th>
+            <th>Estado</th>
+            <th>Acción</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @cryptics.each do |cryptic| %>
+            <% played = @stats.fetch(cryptic.id, 0) %>
+            <% won = @won_stats.fetch(cryptic.id, 0) %>
+            <tr>
+              <td><%= cryptic.clue %></td>
+              <td><%= cryptic.answer %></td>
+              <td><%= cryptic.difficulty %></td>
+              <td><%= cryptic.puzzle_type %></td>
+              <td><%= cryptic.author.presence || "Sin especificar" %></td>
+              <td><%= played %></td>
+              <td><%= won %></td>
+              <td><%= played.positive? ? number_to_percentage(won * 100.0 / played, precision: 1) : "—" %></td>
+              <td>
+                <% average = @average_times[cryptic.id] %>
+                <%= average ? "#{average.to_f.round(1)} s" : "—" %>
+              </td>
+              <td>
+                <span class="admin-status <%= 'inactive' unless cryptic.active? %>">
+                  <%= cryptic.active? ? "Activo" : "Inactivo" %>
+                </span>
+              </td>
+              <td>
+                <% if cryptic.active? %>
+                  <%= button_to "Desactivar", deactivate_admin_cryptic_path(cryptic), method: :patch, class: "admin-btn" %>
+                <% else %>
+                  <%= button_to "Activar", activate_admin_cryptic_path(cryptic), method: :patch, class: "admin-btn-outline" %>
+                <% end %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% end %>
+
+  <%= link_to "← Volver al panel", admin_root_path, class: "admin-btn-outline" %>
+</div>

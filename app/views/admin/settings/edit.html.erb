@@ -1,17 +1,22 @@
-<h1>Configuración del sistema</h1>
-
-<%= form_with model: @setting, url: admin_settings_path, method: :patch do |form| %>
-  <div>
-    <%= form.label :source_url, "URL de origen del catálogo" %>
-    <%= form.url_field :source_url %>
+<div class="admin-page">
+  <div class="admin-header">
+    <h1>Configuración del sistema</h1>
+    <p>Administrá los parámetros generales de Rubípticos.</p>
   </div>
 
-  <div>
-    <%= form.label :welcome_text, "Texto de bienvenida" %>
-    <%= form.text_area :welcome_text, rows: 5 %>
-  </div>
+  <div class="admin-card">
+    <h3>Configuración general</h3>
+    <%= form_with model: @setting, url: admin_settings_path, method: :patch do |form| %>
+      <%= form.label :source_url, "URL de origen del catálogo" %>
+      <%= form.url_field :source_url %>
 
-  <div>
-    <%= form.submit "Guardar configuración" %>
+      <%= form.label :welcome_text, "Texto de bienvenida" %>
+      <%= form.text_area :welcome_text, rows: 5 %>
+
+      <div class="admin-actions">
+        <%= form.submit "Guardar configuración" %>
+        <%= link_to "Cancelar", admin_root_path, class: "admin-btn-outline" %>
+      </div>
+    <% end %>
   </div>
-<% end %>
+</div>
