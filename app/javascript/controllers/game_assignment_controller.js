@@ -3,6 +3,7 @@ import { highlightClue } from "controllers/clue_highlights"
 
 const MAX_ATTEMPTS = 5
 const MAX_HINTS = 4
+const DAILY_DATE_FORMAT = new Intl.DateTimeFormat("es-AR", { dateStyle: "long", timeZone: "UTC" })
 const RESULT_TITLES = { won: "¡Acertaste!", lost: "Agotaste los intentos", surrendered: "Te rendiste" }
 const PUZZLE_TYPES = {
   anagrama: "Anagrama", oculta: "Oculta", charada: "Charada", contenedor: "Contenedor",
@@ -13,6 +14,7 @@ const PUZZLE_TYPES = {
 export default class extends Controller {
   static targets = [
     "status", "submit", "selection", "difficulty", "pending", "start", "play", "clue", "enumeration", "clock",
+    "dailyButton", "dailyLabel", "dailyDate", "dailyNotice",
     "answerForm", "answerInput", "answerSubmit", "answerStatus", "attempts",
     "hintPanel", "hintRequest", "hintButton", "hintCount", "hintList", "hintStatus",
     "surrenderControls", "surrenderButton", "surrenderDialog", "surrenderStatus",
@@ -59,7 +61,10 @@ export default class extends Controller {
     this.selectionTarget.hidden = false
     this.pendingTarget.hidden = true
     this.playTarget.hidden = true
+    this.dailyLabelTarget.hidden = true
+    this.dailyNoticeTarget.hidden = true
     this.submitTarget.disabled = false
+    this.dailyButtonTarget.disabled = false
     this.startTarget.disabled = false
     this.statusTarget.textContent = ""
   }
@@ -71,6 +76,7 @@ export default class extends Controller {
     const form = event.currentTarget
     this.submitting = true
     this.submitTarget.disabled = true
+    this.dailyButtonTarget.disabled = true
     this.statusTarget.textContent = "Buscando un críptico…"
 
     try {
@@ -92,6 +98,7 @@ export default class extends Controller {
     } finally {
       this.submitting = false
       this.submitTarget.disabled = false
+      this.dailyButtonTarget.disabled = false
     }
   }
 
@@ -111,6 +118,7 @@ export default class extends Controller {
       const result = await response.json()
 
       if (!response.ok) {
+        if (this.handleDailyExpiration(result)) return
         this.statusTarget.textContent = result.error?.message || "No se pudo iniciar la partida. Probá de nuevo."
         return
       }
@@ -125,13 +133,27 @@ export default class extends Controller {
   }
 
   showOpenGame(game) {
+    if (game.status === "expired") {
+      this.showDailyExpired()
+      return
+    }
+    if (game.daily_on && Object.hasOwn(RESULT_TITLES, game.status)) {
+      this.reset()
+      this.statusTarget.textContent = "Ya jugaste el críptico del día."
+      return
+    }
+
+    if (game.status === "pending" || game.status === "in_progress") this.showDailyContext(game.daily_on)
+
     if (game.status === "pending") {
       const option = Array.from(this.difficultyTarget.options).find(option => option.value === game.difficulty)
       const label = option?.text ?? game.difficulty
       this.pendingGameId = game.id
       this.selectionTarget.hidden = true
       this.pendingTarget.hidden = false
-      this.statusTarget.textContent = `Críptico de nivel ${label} listo para jugar.`
+      this.statusTarget.textContent = game.daily_on
+        ? "Críptico del día listo para jugar."
+        : `Críptico de nivel ${label} listo para jugar.`
       this.startTarget.focus()
     } else if (game.status === "in_progress") {
       this.pendingGameId = null
@@ -156,6 +178,27 @@ export default class extends Controller {
     }
   }
 
+  showDailyContext(date) {
+    this.dailyLabelTarget.hidden = !date
+    this.dailyNoticeTarget.hidden = Boolean(date)
+    if (date) {
+      this.dailyDateTarget.dateTime = date
+      this.dailyDateTarget.textContent = DAILY_DATE_FORMAT.format(new Date(`${date}T00:00:00Z`))
+    }
+  }
+
+  showDailyExpired() {
+    this.reset()
+    this.statusTarget.textContent = "El críptico del día venció. Podés buscar otro críptico."
+  }
+
+  handleDailyExpiration(result) {
+    if (result.error?.code !== "daily_expired") return false
+
+    this.showDailyExpired()
+    return true
+  }
+
   async answer(event) {
     event.preventDefault()
     if (!this.activeGameId || this.answerSubmitTarget.disabled) return
@@ -178,6 +221,7 @@ export default class extends Controller {
       if (!this.element.isConnected || this.activeGameId !== gameId) return
 
       if (!response.ok) {
+        if (this.handleDailyExpiration(result)) return
         this.answerStatusTarget.textContent = result.error?.message || "No se pudo comprobar tu respuesta."
       } else if (result.status === "in_progress") {
         this.showRemainingAttempts(result.attempts_count)
@@ -223,6 +267,7 @@ export default class extends Controller {
         this.renderHints()
         this.hintStatusTarget.textContent = `Pista ${hint.level} disponible.`
       } else {
+        if (this.handleDailyExpiration(hint)) return
         this.hintStatusTarget.textContent = hint.error?.message || "No se pudo pedir la pista."
       }
     } catch {
@@ -293,6 +338,7 @@ export default class extends Controller {
       if (response.ok && Object.hasOwn(RESULT_TITLES, result.status)) {
         this.showResult(result)
       } else {
+        if (this.handleDailyExpiration(result)) return
         this.surrenderStatusTarget.textContent = result.error?.message || "No se pudo confirmar la rendición."
       }
     } catch {
@@ -310,6 +356,7 @@ export default class extends Controller {
 
   showResult(result) {
     this.activeGameId = null
+    this.dailyNoticeTarget.hidden = true
     clearInterval(this.clockInterval)
     this.renderClock(result.elapsed_seconds)
     this.answerFormTarget.hidden = true

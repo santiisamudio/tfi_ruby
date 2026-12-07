@@ -6,6 +6,7 @@ class HomeControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "a[href=?]", new_player_path, text: "Elegí un nombre para jugar"
     assert_select "form[action=?]", games_path, count: 0
+    assert_select "form[action=?]", daily_games_path, count: 0
     assert_select "[data-game-assignment-resume-url-value]", count: 0
   end
 
@@ -26,6 +27,22 @@ class HomeControllerTest < ActionDispatch::IntegrationTest
       assert_select "button[type=submit]", text: "Buscar críptico"
     end
     assert_select "[data-game-assignment-target=status][role=status]", text: ""
+  end
+
+  test "a player can request today's challenge without choosing a difficulty or assigning it on page load" do
+    post player_url, params: { player: { name: "Crucigramista" } }
+
+    assert_no_difference "Game.count" do
+      get root_url
+    end
+
+    assert_response :success
+    assert_select "form[action=?][method=post]", daily_games_path do
+      assert_select "button[type=submit]", text: "Críptico del día"
+      assert_select "p", text: "Si lo resolvés, vale el doble."
+      assert_select "select[name=difficulty]", count: 0
+    end
+    assert_select "[data-game-assignment-target=dailyLabel][hidden]"
   end
 
   test "the start control and play area stay hidden until the player requests a game" do
