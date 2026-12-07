@@ -5,6 +5,9 @@ pedrito:
   current_streak: 3
   best_streak: 5
   last_streak_on: <%= Date.current.yesterday %>
+  leaderboard_current_streak: 3
+  leaderboard_best_streak: 5
+  leaderboard_last_streak_on: <%= Date.current.yesterday %>
 
 angela:
   name: Ángela
@@ -13,6 +16,12 @@ angela:
   current_streak: 4
   best_streak: 4
   last_streak_on: <%= Date.current %>
+  leaderboard_current_streak: 10
+  leaderboard_best_streak: 10
+  leaderboard_last_streak_on: <%= Date.current %>
+  leaderboard_current_streak: 4
+  leaderboard_best_streak: 4
+  leaderboard_last_streak_on: <%= Date.current %>
 
 lucia:
   name: Lucía
@@ -21,6 +30,9 @@ lucia:
   current_streak: 7
   best_streak: 7
   last_streak_on: <%= 5.days.ago.to_date %>
+  leaderboard_current_streak: 7
+  leaderboard_best_streak: 7
+  leaderboard_last_streak_on: <%= 5.days.ago.to_date %>
 
 blocked:
   name: Bloqueado

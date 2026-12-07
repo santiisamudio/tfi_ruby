@@ -23,7 +23,9 @@ class Games::Attempt
       if normalized_answer == AnswerNormalizer.call(game.cryptic.answer)
         finished_at = Time.current
         streak = StreakUpdater.call(player: player, today: finished_at.to_date)
-        multiplier = difficulty_multiplier.nil? ? TEMPORARY_MULTIPLIERS.fetch(game.cryptic.difficulty) : difficulty_multiplier
+        score_type = ScoreType.find_by(name: game.cryptic.puzzle_type)
+        type_points = score_type&.points || type_points
+        multiplier = difficulty_multiplier.nil? ? (score_type&.multiplier || TEMPORARY_MULTIPLIERS.fetch(game.cryptic.difficulty)) : difficulty_multiplier
         points = ScoreCalculator.call(
           type_points: type_points,
           difficulty_multiplier: multiplier,

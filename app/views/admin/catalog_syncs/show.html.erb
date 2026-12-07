@@ -1,36 +1,42 @@
-<h1>Sincronización #<%= @catalog_sync.id %></h1>
+<div class="admin-page">
+  <div class="admin-header">
+    <h1>Detalle de sincronización #<%= @catalog_sync.id %></h1>
+    <p>Informe del resultado de la ejecución.</p>
+  </div>
 
-<dl>
-  <dt>Resultado</dt>
-  <dd><%= t("catalog.statuses.#{@catalog_sync.status}") %></dd>
-  <dt>Fecha</dt>
-  <dd><%= @catalog_sync.created_at.strftime("%d/%m/%Y %H:%M:%S") %></dd>
-  <dt>Ejecutor</dt>
-  <dd><%= @catalog_sync.user ? @catalog_sync.user.email_address : "Seeds" %></dd>
-  <dt>Versión</dt>
-  <dd><%= @catalog_sync.version || "No disponible" %></dd>
-  <dt>Creados</dt>
-  <dd><%= @catalog_sync.created_count %></dd>
-  <dt>Actualizados</dt>
-  <dd><%= @catalog_sync.updated_count %></dd>
-  <dt>Desactivados</dt>
-  <dd><%= @catalog_sync.deactivated_count %></dd>
-  <dt>Rechazados</dt>
-  <dd><%= @catalog_sync.rejected_count %></dd>
-</dl>
+  <div class="admin-card">
+    <h3>Resumen de ejecución</h3>
+    <div class="table-responsive">
+      <table>
+        <tbody>
+          <tr><th>Resultado</th><td><%= t("catalog.statuses.#{@catalog_sync.status}") %></td></tr>
+          <tr><th>Fecha</th><td><%= @catalog_sync.created_at.strftime("%d/%m/%Y %H:%M:%S") %></td></tr>
+          <tr><th>Ejecutor</th><td><%= @catalog_sync.user ? @catalog_sync.user.email_address : "Seeds" %></td></tr>
+          <tr><th>Versión</th><td><%= @catalog_sync.version || "No disponible" %></td></tr>
+          <tr><th>Creados</th><td><%= @catalog_sync.created_count %></td></tr>
+          <tr><th>Actualizados</th><td><%= @catalog_sync.updated_count %></td></tr>
+          <tr><th>Desactivados</th><td><%= @catalog_sync.deactivated_count %></td></tr>
+          <tr><th>Rechazados</th><td><%= @catalog_sync.rejected_count %></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
 
-<h2>Errores y rechazos</h2>
-<% if @catalog_sync.error_details.empty? %>
-  <p>Sin errores registrados.</p>
-<% else %>
-  <% @catalog_sync.error_details.each do |detail| %>
-    <h3 class="h5"><%= detail.fetch("source_id") || "Error general" %></h3>
-    <ul>
-      <% detail.fetch("messages").each do |message| %>
-        <li><%= message %></li>
+  <div class="admin-card">
+    <h2>Errores y rechazos</h2>
+    <% if @catalog_sync.error_details.empty? %>
+      <p>Sin errores registrados.</p>
+    <% else %>
+      <% @catalog_sync.error_details.each do |detail| %>
+        <h3 class="h5"><%= detail.fetch("source_id") || "Error general" %></h3>
+        <ul>
+          <% detail.fetch("messages").each do |message| %>
+            <li><%= message %></li>
+          <% end %>
+        </ul>
       <% end %>
-    </ul>
-  <% end %>
-<% end %>
+    <% end %>
+  </div>
 
-<%= link_to "Volver a sincronización", admin_catalog_syncs_path %>
+  <%= link_to "← Volver a sincronización", admin_catalog_syncs_path, class: "admin-btn-outline" %>
+</div>

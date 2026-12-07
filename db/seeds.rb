@@ -139,3 +139,10 @@ if Rails.env.development?
 
   puts "Jugadores de prueba: #{Player.count}. Partidas: #{Game.count}."
 end
+
+Cryptic::PUZZLE_TYPES.each do |type|
+  ScoreType.find_or_create_by!(name: type) do |score_type|
+    score_type.points = 100
+    score_type.multiplier = 1.0
+  end
+end

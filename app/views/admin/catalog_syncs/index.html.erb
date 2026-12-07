@@ -1,37 +1,46 @@
-<h1>Sincronización de catálogo</h1>
-
-
-<%= button_to "Sincronizar catálogo", admin_catalog_syncs_path, class: "btn btn-primary mb-4",
-      data: { turbo_submits_with: "Sincronizando..." } %>
-
-<h2>Últimas 20 ejecuciones</h2>
-<% if @catalog_syncs.empty? %>
-  <p>Todavía no se realizaron sincronizaciones.</p>
-<% else %>
-  <div class="table-responsive">
-    <table class="table table-striped">
-      <thead>
-        <tr>
-          <th scope="col">Fecha</th>
-          <th scope="col">Ejecutor</th>
-          <th scope="col">Versión</th>
-          <th scope="col">Resultado</th>
-          <th scope="col">Detalle</th>
-        </tr>
-      </thead>
-      <tbody>
-        <% @catalog_syncs.each do |sync| %>
-          <tr>
-            <td><%= sync.created_at.strftime("%d/%m/%Y %H:%M:%S") %></td>
-            <td><%= sync.user ? sync.user.email_address : "Seeds" %></td>
-            <td><%= sync.version || "No disponible" %></td>
-            <td><%= t("catalog.statuses.#{sync.status}") %></td>
-            <td><%= link_to "Ver ejecución ##{sync.id}", admin_catalog_sync_path(sync) %></td>
-          </tr>
-        <% end %>
-      </tbody>
-    </table>
+<div class="admin-page">
+  <div class="admin-header">
+    <h1>Sincronización de catálogo</h1>
+    <p>Importá y mantené actualizado el catálogo de crípticos.</p>
   </div>
-<% end %>
 
-<%= link_to "Volver al panel", admin_root_path %>
+  <div class="admin-card">
+    <h3>Actualizar catálogo</h3>
+    <p>Iniciá una sincronización para importar los cambios disponibles.</p>
+    <%= button_to "Sincronizar catálogo", admin_catalog_syncs_path,
+        class: "admin-btn",
+        data: { turbo_submits_with: "Sincronizando..." } %>
+  </div>
+
+  <h2>Historial de sincronizaciones</h2>
+  <% if @catalog_syncs.empty? %>
+    <div class="admin-empty">Todavía no se realizaron sincronizaciones.</div>
+  <% else %>
+    <div class="table-responsive">
+      <table>
+        <thead>
+          <tr>
+            <th>Fecha</th>
+            <th>Ejecutor</th>
+            <th>Versión</th>
+            <th>Resultado</th>
+            <th>Detalle</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @catalog_syncs.each do |sync| %>
+            <tr>
+              <td><%= sync.created_at.strftime("%d/%m/%Y %H:%M:%S") %></td>
+              <td><%= sync.user ? sync.user.email_address : "Seeds" %></td>
+              <td><%= sync.version || "No disponible" %></td>
+              <td><span class="admin-status <%= 'inactive' unless sync.status.to_s == 'success' %>"><%= t("catalog.statuses.#{sync.status}") %></span></td>
+              <td><%= link_to "Ver ejecución ##{sync.id}", admin_catalog_sync_path(sync), class: "admin-btn-outline" %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% end %>
+
+  <%= link_to "← Volver al panel", admin_root_path, class: "admin-btn-outline" %>
+</div>
